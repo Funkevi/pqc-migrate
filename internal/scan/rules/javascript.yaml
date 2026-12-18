@@ -1,0 +1,97 @@
+# JavaScript / TypeScript: Node crypto, WebCrypto, node-forge, elliptic,
+# tweetnacl, @noble/curves, TLS options.
+rules:
+  - id: js-generate-keypair
+    languages: [javascript, typescript]
+    algorithm: $alg
+    usage: key-generation
+    message: crypto.generateKeyPair with a quantum-vulnerable algorithm
+    pattern-regex: '\bgenerateKeyPair(?:Sync)?\s*\(\s*[''"`](?P<alg>rsa|rsa-pss|ec|dsa|dh|x25519|x448|ed25519|ed448)[''"`]'
+
+  - id: js-ecdh
+    languages: [javascript, typescript]
+    algorithm: ECDH
+    usage: key-exchange
+    message: Node crypto ECDH / Diffie-Hellman key agreement
+    pattern-either:
+      - '\bcreateECDH\s*\('
+      - '\bcreateDiffieHellman(?:Group)?\s*\('
+      - '\bgetDiffieHellman\s*\('
+    hybrid-context-regex: '(?i)mlkem|ml_kem|kyber|sntrup|xwing|x-wing'
+
+  - id: js-rsa-encryption
+    languages: [javascript, typescript]
+    algorithm: RSA
+    usage: encryption
+    message: RSA public-key encryption (publicEncrypt/privateDecrypt)
+    pattern-regex: '\b(?:publicEncrypt|privateDecrypt)\s*\('
+
+  - id: js-webcrypto-rsa-oaep
+    languages: [javascript, typescript]
+    algorithm: RSA
+    usage: encryption
+    message: WebCrypto RSA-OAEP encryption
+    pattern-regex: 'name\s*:\s*[''"`]RSA-OAEP[''"`]'
+
+  - id: js-webcrypto-key-agreement
+    languages: [javascript, typescript]
+    algorithm: $alg
+    usage: key-exchange
+    message: WebCrypto classical key agreement
+    pattern-regex: 'name\s*:\s*[''"`](?P<alg>ECDH|X25519)[''"`]'
+    hybrid-context-regex: '(?i)mlkem|ml_kem|kyber|sntrup|xwing|x-wing'
+
+  - id: js-webcrypto-signature
+    languages: [javascript, typescript]
+    algorithm: $alg
+    usage: signature
+    message: WebCrypto classical signature
+    pattern-regex: 'name\s*:\s*[''"`](?P<alg>RSA-PSS|RSASSA-PKCS1-v1_5|ECDSA|Ed25519)[''"`]'
+
+  - id: js-forge-rsa
+    languages: [javascript, typescript]
+    algorithm: RSA
+    usage: key-generation
+    message: node-forge RSA key generation
+    pattern-either:
+      - 'pki\.rsa\.generateKeyPair\s*\(\s*\{?\s*(?:bits\s*:\s*)?(?P<bits>\d{3,5})'
+      - 'pki\.rsa\.generateKeyPair\s*\('
+
+  - id: js-elliptic
+    languages: [javascript, typescript]
+    algorithm: EC
+    usage: key-generation
+    message: elliptic / @noble/curves classical curve
+    pattern-either:
+      - '\bnew\s+(?:EC|elliptic\.ec|ec)\s*\(\s*[''"](?P<alg>secp256k1|p256|p384|p521|curve25519|ed25519)[''"]'
+      - '[''"]@noble/curves/(?P<alg>secp256k1|p256|p384|p521|nist|ed25519|ed448)(?:\.js)?[''"]'
+
+  - id: js-tweetnacl-box
+    languages: [javascript, typescript]
+    algorithm: X25519
+    usage: encryption
+    message: NaCl box (X25519) public-key encryption
+    pattern-regex: '\bnacl\.box(?:\.keyPair|\.before)?\s*\('
+
+  - id: js-tweetnacl-sign
+    languages: [javascript, typescript]
+    algorithm: Ed25519
+    usage: signature
+    message: NaCl sign (Ed25519)
+    pattern-regex: '\bnacl\.sign(?:\.keyPair|\.detached)?\s*\('
+
+  - id: js-tls-ecdh-curve
+    languages: [javascript, typescript]
+    algorithm: ECDH
+    usage: key-exchange
+    message: TLS ecdhCurve fixed to classical groups
+    pattern-regex: '\becdhCurve\s*:\s*[''"`][^''"`]+[''"`]'
+    pattern-not-regex: '(?i)mlkem'
+
+  - id: js-tls-max-version
+    languages: [javascript, typescript]
+    algorithm: ECDH
+    usage: protocol-config
+    severity: high
+    message: TLS maxVersion below 1.3 blocks hybrid post-quantum key exchange
+    pattern-regex: '\bmaxVersion\s*:\s*[''"`]TLSv1(?:\.[012])?[''"`]'

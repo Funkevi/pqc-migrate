@@ -1,0 +1,81 @@
+# Java / Kotlin / Scala: JCA, BouncyCastle, JSSE.
+rules:
+  - id: java-keypairgen-classical
+    languages: [java, kotlin, scala]
+    algorithm: $alg
+    usage: key-generation
+    message: KeyPairGenerator for a quantum-vulnerable algorithm
+    pattern-regex: 'KeyPairGenerator\s*\.\s*getInstance\s*\(\s*"(?P<alg>RSA|RSASSA-PSS|EC|DSA|DH|DiffieHellman|X25519|X448|XDH|Ed25519|Ed448|EdDSA)"'
+
+  - id: java-keyagreement-classical
+    languages: [java, kotlin, scala]
+    algorithm: $alg
+    usage: key-exchange
+    message: KeyAgreement with a classical algorithm
+    pattern-regex: 'KeyAgreement\s*\.\s*getInstance\s*\(\s*"(?P<alg>ECDH|ECMQV|DH|DiffieHellman|X25519|X448|XDH)"'
+    hybrid-context-regex: '(?i)mlkem|ml_kem|kyber|sntrup|xwing|x-wing'
+
+  - id: java-signature-classical
+    languages: [java, kotlin, scala]
+    algorithm: $alg
+    usage: signature
+    message: Signature with a quantum-vulnerable algorithm
+    pattern-regex: 'Signature\s*\.\s*getInstance\s*\(\s*"(?P<alg>[A-Za-z0-9]*with(?:RSA|ECDSA|DSA|PLAIN-ECDSA|CVC-ECDSA)[A-Za-z0-9/_-]*|RSASSA-PSS|Ed25519|Ed448|EdDSA|ECDSA|NONEwithRSA)"'
+
+  - id: java-cipher-rsa
+    languages: [java, kotlin, scala]
+    algorithm: $alg
+    usage: encryption
+    message: Public-key encryption with RSA/ECIES
+    pattern-regex: 'Cipher\s*\.\s*getInstance\s*\(\s*"(?P<alg>RSA|ECIES)(?:/[^"]*)?"'
+
+  - id: java-keyfactory-classical
+    languages: [java, kotlin, scala]
+    algorithm: $alg
+    usage: key-generation
+    message: KeyFactory loading quantum-vulnerable keys
+    pattern-regex: 'KeyFactory\s*\.\s*getInstance\s*\(\s*"(?P<alg>RSA|EC|DSA|DH|DiffieHellman|X25519|XDH|Ed25519|EdDSA)"'
+
+  - id: java-bouncycastle-keygen
+    languages: [java, kotlin, scala]
+    algorithm: $alg
+    usage: key-generation
+    message: BouncyCastle key-pair generator for a classical algorithm
+    pattern-regex: '\bnew\s+(?P<alg>RSA|EC|DSA|DH|X25519|X448|Ed25519|Ed448)KeyPairGenerator\s*\('
+
+  - id: java-bouncycastle-agreement
+    languages: [java, kotlin, scala]
+    algorithm: $alg
+    usage: key-exchange
+    message: BouncyCastle classical key agreement
+    pattern-regex: '\bnew\s+(?P<alg>ECDH|ECDHC|DH|X25519|X448)(?:Basic)?Agreement\s*\('
+
+  - id: java-bouncycastle-rsa-engine
+    languages: [java, kotlin, scala]
+    algorithm: RSA
+    usage: encryption
+    message: BouncyCastle RSA engine
+    pattern-regex: '\bnew\s+(?:OAEPEncoding\s*\(\s*new\s+)?RSA(?:Blinded)?Engine\s*\('
+
+  - id: java-bouncycastle-signer
+    languages: [java, kotlin, scala]
+    algorithm: $alg
+    usage: signature
+    message: BouncyCastle classical signer
+    pattern-regex: '\bnew\s+(?P<alg>ECDSA|DSA|RSA|Ed25519|Ed448)(?:Digest)?Signer\s*\('
+
+  - id: java-sslcontext-tls12
+    languages: [java, kotlin, scala]
+    algorithm: ECDH
+    usage: protocol-config
+    severity: medium
+    message: SSLContext pinned to TLS 1.2 or older; hybrid post-quantum groups need TLS 1.3
+    pattern-regex: 'SSLContext\s*\.\s*getInstance\s*\(\s*"(?:TLSv1(?:\.[012])?|SSLv3)"'
+
+  - id: java-tls-named-groups
+    languages: [java, kotlin, scala, config]
+    algorithm: ECDH
+    usage: key-exchange
+    message: jdk.tls.namedGroups set without an ML-KEM hybrid group
+    pattern-regex: 'jdk\.tls\.namedGroups'
+    pattern-not-regex: '(?i)mlkem'

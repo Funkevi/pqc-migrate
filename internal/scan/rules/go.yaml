@@ -1,0 +1,113 @@
+# Go rules. "pattern-go" matches package-qualified symbols through the AST,
+# so import aliases are resolved and comments/strings never match.
+# Structural tls.Config checks (CurvePreferences, MaxVersion, RSA suites)
+# are built into the Go engine.
+rules:
+  - id: go-rsa-keygen
+    languages: [go]
+    algorithm: RSA
+    usage: key-generation
+    message: RSA key generation; RSA falls to Shor's algorithm
+    pattern-go: [crypto/rsa.GenerateKey, crypto/rsa.GenerateMultiPrimeKey]
+    key-size-arg: 1
+
+  - id: go-rsa-encryption
+    languages: [go]
+    algorithm: RSA
+    usage: encryption
+    message: RSA encryption / key transport; ciphertexts recorded today can be decrypted later
+    pattern-go: [crypto/rsa.EncryptOAEP, crypto/rsa.EncryptPKCS1v15, crypto/rsa.DecryptOAEP, crypto/rsa.DecryptPKCS1v15, crypto/rsa.DecryptPKCS1v15SessionKey]
+
+  - id: go-rsa-signature
+    languages: [go]
+    algorithm: RSA
+    usage: signature
+    message: RSA signature
+    pattern-go: [crypto/rsa.SignPSS, crypto/rsa.SignPKCS1v15, crypto/rsa.VerifyPSS, crypto/rsa.VerifyPKCS1v15]
+
+  - id: go-ecdsa
+    languages: [go]
+    algorithm: ECDSA
+    usage: signature
+    message: ECDSA key generation or signature
+    pattern-go: [crypto/ecdsa.GenerateKey, crypto/ecdsa.Sign, crypto/ecdsa.SignASN1, crypto/ecdsa.Verify, crypto/ecdsa.VerifyASN1, crypto/ecdsa.ParseRawPrivateKey]
+
+  - id: go-ecdh
+    languages: [go]
+    algorithm: ECDH
+    usage: key-exchange
+    message: Classical elliptic-curve Diffie-Hellman (crypto/ecdh)
+    pattern-go: [crypto/ecdh.P256, crypto/ecdh.P384, crypto/ecdh.P521]
+    hybrid-context-regex: '"crypto/mlkem"|circl/kem|(?i:kyber)|sntrup|mlkem768x25519|\.Encapsulate\('
+
+  - id: go-x25519
+    languages: [go]
+    algorithm: X25519
+    usage: key-exchange
+    message: X25519 key agreement on its own (not hybrid with ML-KEM)
+    pattern-go: [crypto/ecdh.X25519, golang.org/x/crypto/curve25519.X25519, golang.org/x/crypto/curve25519.ScalarMult, golang.org/x/crypto/curve25519.ScalarBaseMult]
+    hybrid-context-regex: '"crypto/mlkem"|circl/kem|(?i:kyber)|sntrup|mlkem768x25519|\.Encapsulate\('
+
+  - id: go-nacl-box
+    languages: [go]
+    algorithm: X25519
+    usage: encryption
+    message: NaCl box (X25519 + XSalsa20-Poly1305) public-key encryption
+    pattern-go: [golang.org/x/crypto/nacl/box.GenerateKey, golang.org/x/crypto/nacl/box.Seal, golang.org/x/crypto/nacl/box.SealAnonymous, golang.org/x/crypto/nacl/box.Precompute]
+
+  - id: go-ed25519
+    languages: [go]
+    algorithm: Ed25519
+    usage: signature
+    message: Ed25519 signature
+    pattern-go: [crypto/ed25519.GenerateKey, crypto/ed25519.Sign, crypto/ed25519.NewKeyFromSeed, golang.org/x/crypto/ed25519.GenerateKey, golang.org/x/crypto/ed25519.Sign]
+    hybrid-context-regex: '"crypto/mldsa"|circl/sign/(?:mldsa|dilithium)|(?i:composite)'
+
+  - id: go-elliptic-legacy
+    languages: [go]
+    algorithm: EC
+    usage: key-exchange
+    message: Low-level crypto/elliptic key generation / point encoding (usually hand-rolled ECDH)
+    pattern-go: [crypto/elliptic.GenerateKey, crypto/elliptic.Marshal, crypto/elliptic.Unmarshal]
+
+  - id: go-dsa
+    languages: [go]
+    algorithm: DSA
+    usage: signature
+    message: DSA is deprecated and classically weak
+    pattern-go: [crypto/dsa.GenerateKey, crypto/dsa.GenerateParameters, crypto/dsa.Sign]
+
+  - id: go-ssh-classical-kex
+    languages: [go]
+    algorithm: ECDH
+    usage: key-exchange
+    message: golang.org/x/crypto/ssh classical key exchange constant
+    pattern-go: [golang.org/x/crypto/ssh.KeyExchangeECDHP256, golang.org/x/crypto/ssh.KeyExchangeECDHP384, golang.org/x/crypto/ssh.KeyExchangeECDHP521, golang.org/x/crypto/ssh.KeyExchangeCurve25519, golang.org/x/crypto/ssh.KeyExchangeDH14SHA256, golang.org/x/crypto/ssh.KeyExchangeDH16SHA512]
+    hybrid-context-regex: '"crypto/mlkem"|circl/kem|(?i:kyber)|sntrup|mlkem768x25519|\.Encapsulate\('
+
+  - id: go-jwt-classical
+    languages: [go]
+    algorithm: RSA
+    usage: signature
+    message: JWT signing method based on RSA/ECDSA/EdDSA
+    pattern-go:
+      - github.com/golang-jwt/jwt/v5.SigningMethodRS256
+      - github.com/golang-jwt/jwt/v5.SigningMethodRS384
+      - github.com/golang-jwt/jwt/v5.SigningMethodRS512
+      - github.com/golang-jwt/jwt/v5.SigningMethodPS256
+      - github.com/golang-jwt/jwt/v5.SigningMethodES256
+      - github.com/golang-jwt/jwt/v5.SigningMethodES384
+      - github.com/golang-jwt/jwt/v5.SigningMethodEdDSA
+      - github.com/golang-jwt/jwt/v4.SigningMethodRS256
+      - github.com/golang-jwt/jwt/v4.SigningMethodES256
+      - github.com/dgrijalva/jwt-go.SigningMethodRS256
+      - github.com/dgrijalva/jwt-go.SigningMethodES256
+
+  - id: go-godebug-disables-mlkem
+    languages: [go, config, shell]
+    algorithm: X25519
+    usage: protocol-config
+    severity: critical
+    message: GODEBUG tlsmlkem=0 switches off Go's default X25519MLKEM768 hybrid key exchange
+    remediation: Remove tlsmlkem=0 (from go.mod godebug, //go:debug or the GODEBUG environment variable).
+    pattern-regex: 'tlsmlkem\s*=\s*0'

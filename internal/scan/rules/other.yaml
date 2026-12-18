@@ -1,0 +1,203 @@
+# C#, PHP, Ruby, Swift, Dart, JWT (any language), shell, and server /
+# infrastructure configuration.
+rules:
+  - id: cs-rsa
+    languages: [csharp]
+    algorithm: RSA
+    usage: key-generation
+    message: .NET RSA key
+    pattern-either:
+      - '\bRSA\.Create\s*\(\s*(?P<bits>\d{3,5})'
+      - '\bRSA\.Create\s*\('
+      - '\bnew\s+(?:RSACryptoServiceProvider|RSACng|RSAOpenSsl)\s*\('
+
+  - id: cs-ecdsa
+    languages: [csharp]
+    algorithm: ECDSA
+    usage: signature
+    message: .NET ECDSA key
+    pattern-regex: '\b(?:ECDsa\.Create|new\s+ECDsa(?:Cng|OpenSsl))\s*\('
+
+  - id: cs-ecdh
+    languages: [csharp]
+    algorithm: ECDH
+    usage: key-exchange
+    message: .NET ECDiffieHellman key agreement
+    pattern-regex: '\b(?:ECDiffieHellman\.Create|new\s+ECDiffieHellman(?:Cng|OpenSsl))\s*\('
+
+  - id: cs-dsa
+    languages: [csharp]
+    algorithm: DSA
+    usage: signature
+    message: .NET DSA key (deprecated)
+    pattern-regex: '\b(?:DSA\.Create|new\s+DSA(?:CryptoServiceProvider|Cng|OpenSsl))\s*\('
+
+  - id: cs-rsa-encryption
+    languages: [csharp]
+    algorithm: RSA
+    usage: encryption
+    message: .NET RSA encryption
+    pattern-regex: '\bRSAEncryptionPadding\.\w+'
+
+  - id: cs-tls12-only
+    languages: [csharp]
+    algorithm: ECDH
+    usage: protocol-config
+    severity: medium
+    message: SslProtocols pinned to TLS 1.2 without TLS 1.3
+    pattern-regex: '\bSslProtocols\.Tls12\b'
+    pattern-not-regex: 'Tls13'
+
+  - id: php-openssl
+    languages: [php]
+    algorithm: $alg
+    usage: key-generation
+    message: PHP OpenSSL classical key
+    pattern-either:
+      - '\bOPENSSL_KEYTYPE_(?P<alg>RSA|EC|DSA|DH)\b'
+      - '\bopenssl_pkey_new\s*\('
+
+  - id: php-rsa-encryption
+    languages: [php, ruby]
+    algorithm: RSA
+    usage: encryption
+    message: RSA public-key encryption
+    pattern-regex: '\b(?:openssl_)?(?:public_encrypt|private_decrypt)\s*\('
+
+  - id: php-phpseclib
+    languages: [php]
+    algorithm: $alg
+    usage: key-generation
+    message: phpseclib classical key
+    pattern-regex: '\b(?P<alg>RSA|EC|DSA|DH)::createKey\s*\('
+
+  - id: ruby-openssl-pkey
+    languages: [ruby]
+    algorithm: $alg
+    usage: key-generation
+    message: Ruby OpenSSL classical key
+    pattern-regex: 'OpenSSL::PKey::(?P<alg>RSA|EC|DSA|DH)\.(?:new|generate)\s*\('
+
+  - id: ruby-rbnacl
+    languages: [ruby]
+    algorithm: X25519
+    usage: encryption
+    message: RbNaCl box (X25519)
+    pattern-regex: '\bRbNaCl::(?:PrivateKey|Box|SimpleBox)\b'
+
+  - id: swift-cryptokit-agreement
+    languages: [swift]
+    algorithm: $alg
+    usage: key-exchange
+    message: CryptoKit classical key agreement
+    pattern-regex: '\b(?P<alg>P256|P384|P521|Curve25519)\.KeyAgreement\.PrivateKey\s*\('
+
+  - id: swift-cryptokit-signing
+    languages: [swift]
+    algorithm: $alg
+    usage: signature
+    message: CryptoKit classical signing key
+    pattern-regex: '\b(?P<alg>P256|P384|P521)\.Signing\.PrivateKey\s*\('
+
+  - id: swift-cryptokit-ed25519
+    languages: [swift]
+    algorithm: Ed25519
+    usage: signature
+    message: CryptoKit Curve25519.Signing (Ed25519) key
+    pattern-regex: '\bCurve25519\.Signing\.PrivateKey\s*\('
+
+  - id: swift-seckey-classical
+    languages: [swift]
+    algorithm: $alg
+    usage: key-generation
+    message: Security framework classical key type
+    pattern-regex: '\bkSecAttrKeyType(?P<alg>RSA|ECSECPrimeRandom|EC)\b'
+
+  - id: dart-pointycastle
+    languages: [dart]
+    algorithm: $alg
+    usage: key-generation
+    message: PointyCastle classical key generator
+    pattern-regex: '\b(?P<alg>RSA|EC)KeyGenerator\s*\('
+
+  - id: jwt-classical-alg
+    languages: [python, javascript, typescript, java, kotlin, ruby, php, csharp, config]
+    algorithm: $alg
+    usage: signature
+    message: JWT/JOSE algorithm based on RSA, ECDSA or EdDSA
+    pattern-regex: '(?i)\b(?:alg|algorithm|algorithms|jwt_algorithm|signing_algorithm)["'']?\s*[:=]\s*\[?\s*["''](?P<alg>RS256|RS384|RS512|PS256|PS384|PS512|ES256K?|ES384|ES512|EdDSA)["'']'
+
+  - id: shell-openssl-keygen
+    languages: [shell, config]
+    algorithm: $alg
+    usage: key-generation
+    message: OpenSSL CLI generates a classical key
+    pattern-either:
+      - '\bopenssl\s+(?P<alg>genrsa)\b[^\n]*?\s(?P<bits>\d{3,5})\b'
+      - '\bopenssl\s+(?P<alg>genrsa|dsaparam|gendsa|dhparam|ecparam)\b'
+      - '(?i)\bopenssl\s+(?:genpkey|req)\b[^\n]*?-algorithm\s+(?P<alg>RSA-PSS|RSA|EC|ED25519|ED448|X25519|X448|DSA|DH)\b'
+      - '(?i)\bopenssl\s+req\b[^\n]*?-newkey\s+(?P<alg>rsa|ec|ed25519)(?::(?P<bits>\d{3,5}))?'
+
+  - id: shell-ssh-keygen
+    languages: [shell, config]
+    algorithm: $alg
+    usage: signature
+    message: ssh-keygen creates a classical key
+    pattern-regex: '\bssh-keygen\b[^\n]*?-t\s+(?P<alg>rsa|dsa|ecdsa|ed25519)\b'
+
+  - id: nginx-ecdh-curve
+    languages: [config]
+    algorithm: ECDH
+    usage: key-exchange
+    message: nginx ssl_ecdh_curve without an ML-KEM hybrid group
+    pattern-regex: '\bssl_ecdh_curve\s+[^;]+;'
+    pattern-not-regex: '(?i)mlkem'
+
+  - id: nginx-no-tls13
+    languages: [config]
+    algorithm: ECDH
+    usage: protocol-config
+    severity: high
+    message: nginx ssl_protocols without TLSv1.3; no hybrid post-quantum key exchange possible
+    pattern-regex: '\bssl_protocols\s+[^;]+;'
+    pattern-not-regex: 'TLSv1\.3'
+
+  - id: apache-curves
+    languages: [config]
+    algorithm: ECDH
+    usage: key-exchange
+    message: Apache SSLOpenSSLConfCmd Curves/Groups without an ML-KEM hybrid group
+    pattern-regex: '(?i)\bSSLOpenSSLConfCmd\s+(?:Curves|Groups)\s+\S+'
+    pattern-not-regex: '(?i)mlkem'
+
+  - id: openssl-cnf-groups
+    languages: [config]
+    algorithm: ECDH
+    usage: key-exchange
+    message: OpenSSL config Groups/Curves without an ML-KEM hybrid group
+    pattern-regex: '(?m)^\s*(?:Groups|Curves)\s*=\s*\S+'
+    pattern-not-regex: '(?i)mlkem'
+
+  - id: config-key-algorithm
+    languages: [config]
+    algorithm: $alg
+    usage: certificate
+    message: Infrastructure config requests a classical key algorithm (cert-manager, Terraform tls_private_key, etc.)
+    pattern-regex: '(?m)^\s*algorithm\s*[:=]\s*["'']?(?P<alg>RSA|ECDSA|Ed25519|ED25519)["'']?\s*(?:#.*|//.*)?$'
+
+  - id: terraform-rsa-bits
+    languages: [config]
+    algorithm: RSA
+    usage: key-generation
+    message: Terraform tls_private_key RSA key size
+    pattern-regex: '\brsa_bits\s*=\s*(?P<bits>\d{3,5})'
+
+  - id: cloud-kms-classical-key
+    languages: [config]
+    algorithm: $alg
+    usage: key-generation
+    message: Cloud KMS key spec uses a classical algorithm
+    pattern-either:
+      - '\b(?:customer_master_key_spec|key_spec|KeySpec)["'']?\s*[:=]\s*["''](?P<alg>RSA)_(?P<bits>\d{4})["'']'
+      - '\b(?:customer_master_key_spec|key_spec|KeySpec)["'']?\s*[:=]\s*["''](?P<alg>ECC_(?:NIST_P\d+|SECG_P256K1))["'']'
+      - '\balgorithm\s*[:=]\s*["''](?P<alg>(?:RSA|EC)_(?:SIGN|DECRYPT)_\w+)["'']'

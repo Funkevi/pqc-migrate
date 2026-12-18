@@ -1,0 +1,126 @@
+# Python: pyca/cryptography, PyCryptodome, rsa, ecdsa, PyNaCl, paramiko, ssl.
+rules:
+  - id: py-rsa-keygen
+    languages: [python]
+    algorithm: RSA
+    usage: key-generation
+    message: RSA key generation
+    pattern-either:
+      - 'rsa\.generate_private_key\s*\([^)]*?key_size\s*=\s*(?P<bits>\d{3,5})'
+      - 'rsa\.generate_private_key\s*\('
+      - '\bRSA\.generate\s*\(\s*(?P<bits>\d{3,5})'
+      - '\bRSA\.generate\s*\('
+      - '\brsa\.newkeys\s*\(\s*(?P<bits>\d{3,5})'
+      - '\b(?:RSAKey)\.generate\s*\(\s*(?:bits\s*=\s*)?(?P<bits>\d{3,5})'
+      - '\bRSAKey\.generate\s*\('
+
+  - id: py-rsa-encryption
+    languages: [python]
+    algorithm: RSA
+    usage: encryption
+    message: RSA encryption (OAEP / PKCS#1 v1.5 key transport)
+    pattern-either:
+      - '\bpadding\.OAEP\s*\('
+      - '\bPKCS1_OAEP\.new\s*\('
+      - '\bPKCS1_v1_5\.new\s*\('
+      - '\brsa\.encrypt\s*\('
+
+  - id: py-rsa-signature
+    languages: [python]
+    algorithm: RSA
+    usage: signature
+    message: RSA signature
+    pattern-either:
+      - '\bpadding\.PSS\s*\('
+      - '\bpkcs1_15\.new\s*\('
+      - '\bpss\.new\s*\('
+      - '\brsa\.sign\s*\('
+
+  - id: py-ec-keygen
+    languages: [python]
+    algorithm: EC
+    usage: key-generation
+    message: Elliptic-curve key generation
+    pattern-either:
+      - '\bec\.generate_private_key\s*\('
+      - '\bECC\.generate\s*\('
+      - '\bECDSAKey\.generate\s*\('
+
+  - id: py-ecdh
+    languages: [python]
+    algorithm: ECDH
+    usage: key-exchange
+    message: ECDH key agreement
+    pattern-either:
+      - '\bec\.ECDH\s*\('
+      - '\.exchange\s*\(\s*ec\.ECDH'
+    hybrid-context-regex: '(?i)mlkem|ml_kem|kyber|sntrup|xwing|x-wing'
+
+  - id: py-ecdsa
+    languages: [python]
+    algorithm: ECDSA
+    usage: signature
+    message: ECDSA signature
+    pattern-either:
+      - '\bec\.ECDSA\s*\('
+      - '\bDSS\.new\s*\('
+      - '\becdsa\.SigningKey\.(?:generate|from_pem|from_string)\s*\('
+      - '\bSigningKey\.generate\s*\(\s*curve\s*='
+
+  - id: py-x25519
+    languages: [python]
+    algorithm: X25519
+    usage: key-exchange
+    message: X25519/X448 key agreement without ML-KEM
+    pattern-either:
+      - '\b(?P<alg>X25519|X448)PrivateKey\.(?:generate|from_private_bytes)\s*\('
+      - '(?m)^\s*(?:from|import)\s+nacl\.public\b'
+    hybrid-context-regex: '(?i)mlkem|ml_kem|kyber|sntrup|xwing|x-wing'
+
+  - id: py-ed25519
+    languages: [python]
+    algorithm: Ed25519
+    usage: signature
+    message: Ed25519/Ed448 signature
+    pattern-either:
+      - '\b(?P<alg>Ed25519|Ed448)PrivateKey\.(?:generate|from_private_bytes)\s*\('
+      - '\bnacl\.signing\.SigningKey\b'
+      - '\bEd25519Key\.(?:generate|from_private_key|from_private_key_file)\s*\('
+    hybrid-context-regex: '(?i)ml_?dsa|dilithium|composite'
+
+  - id: py-dh
+    languages: [python]
+    algorithm: DH
+    usage: key-exchange
+    message: Finite-field Diffie-Hellman
+    pattern-either:
+      - '\bdh\.generate_parameters\s*\('
+      - '\bDHParameterNumbers\s*\('
+
+  - id: py-dsa
+    languages: [python]
+    algorithm: DSA
+    usage: signature
+    message: DSA keys (deprecated, classically weak)
+    pattern-either:
+      - '\bdsa\.generate_private_key\s*\('
+      - '\bDSA\.generate\s*\('
+      - '\bDSSKey\.generate\s*\('
+
+  - id: py-ssl-tls12-cap
+    languages: [python]
+    algorithm: ECDH
+    usage: protocol-config
+    severity: high
+    message: TLS capped at 1.2 or older, so no hybrid post-quantum key exchange is possible
+    pattern-either:
+      - 'maximum_version\s*=\s*ssl\.TLSVersion\.(?:TLSv1_2|TLSv1_1|TLSv1)\b'
+      - '\bssl\.PROTOCOL_TLSv1(?:_1|_2)?\b'
+
+  - id: py-ssl-ecdh-curve
+    languages: [python]
+    algorithm: ECDH
+    usage: key-exchange
+    message: Fixed classical ECDH curve for TLS
+    pattern-regex: '\.set_ecdh_curve\s*\(\s*["''](?P<alg>[A-Za-z0-9_-]+)["'']'
+    pattern-not-regex: '(?i)mlkem'

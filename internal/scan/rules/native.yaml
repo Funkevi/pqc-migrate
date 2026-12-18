@@ -1,0 +1,188 @@
+# C / C++ (OpenSSL, mbedTLS, wolfSSL, libsodium) and Rust (RustCrypto,
+# ring, openssl, dalek, rustls).
+rules:
+  - id: c-openssl-rsa
+    languages: [c, cpp]
+    algorithm: RSA
+    usage: key-generation
+    message: OpenSSL RSA key generation
+    pattern-either:
+      - '\bRSA_generate_key(?:_ex)?\s*\([^,]*,\s*(?P<bits>\d{3,5})'
+      - '\bRSA_generate_key(?:_ex)?\s*\('
+      - '\bEVP_RSA_gen\s*\(\s*(?P<bits>\d{3,5})'
+      - '\bEVP_RSA_gen\s*\('
+
+  - id: c-openssl-rsa-encryption
+    languages: [c, cpp]
+    algorithm: RSA
+    usage: encryption
+    message: OpenSSL RSA encryption
+    pattern-regex: '\bRSA_(?:public|private)_(?:encrypt|decrypt)\s*\('
+
+  - id: c-openssl-rsa-signature
+    languages: [c, cpp]
+    algorithm: RSA
+    usage: signature
+    message: OpenSSL RSA signature
+    pattern-regex: '\bRSA_(?:sign|verify)\s*\('
+
+  - id: c-openssl-evp-keygen
+    languages: [c, cpp]
+    algorithm: $alg
+    usage: key-generation
+    message: OpenSSL EVP key generation for a classical algorithm
+    pattern-either:
+      - 'EVP_PKEY_CTX_new_id\s*\(\s*EVP_PKEY_(?P<alg>RSA_PSS|RSA|EC|DHX|DH|DSA|X25519|X448|ED25519|ED448)\b'
+      - 'EVP_PKEY_CTX_new_from_name\s*\([^,]*,\s*"(?P<alg>RSA-PSS|RSA|EC|DHX|DH|DSA|X25519|X448|ED25519|ED448)"'
+      - 'EVP_PKEY_Q_keygen\s*\([^,]*,[^,]*,\s*"(?P<alg>RSA|EC|X25519|X448|ED25519|ED448)"'
+
+  - id: c-openssl-ec
+    languages: [c, cpp]
+    algorithm: EC
+    usage: key-generation
+    message: OpenSSL EC_KEY (legacy elliptic-curve API)
+    pattern-regex: '\bEC_KEY_(?:new_by_curve_name|generate_key)\s*\('
+
+  - id: c-openssl-ecdh
+    languages: [c, cpp]
+    algorithm: ECDH
+    usage: key-exchange
+    message: Classical ECDH / DH key agreement
+    pattern-either:
+      - '\bECDH_compute_key\s*\('
+      - '\bEVP_PKEY_derive_init\s*\('
+
+  - id: c-openssl-ecdsa
+    languages: [c, cpp]
+    algorithm: ECDSA
+    usage: signature
+    message: OpenSSL ECDSA signature
+    pattern-regex: '\bECDSA_(?:do_)?(?:sign|verify)(?:_ex)?\s*\('
+
+  - id: c-openssl-dh
+    languages: [c, cpp]
+    algorithm: DH
+    usage: key-exchange
+    message: Finite-field Diffie-Hellman
+    pattern-regex: '\bDH_(?:generate_key|compute_key|generate_parameters(?:_ex)?)\s*\('
+
+  - id: c-openssl-dsa
+    languages: [c, cpp]
+    algorithm: DSA
+    usage: signature
+    message: DSA (deprecated, classically weak)
+    pattern-regex: '\bDSA_(?:generate_key|generate_parameters(?:_ex)?|do_sign|sign)\s*\('
+
+  - id: c-openssl-groups-classical
+    languages: [c, cpp]
+    algorithm: ECDH
+    usage: key-exchange
+    message: TLS groups list without an ML-KEM hybrid group
+    pattern-regex: '\bSSL(?:_CTX)?_set1_(?:groups|curves)(?:_list)?\s*\('
+    pattern-not-regex: '(?i)mlkem'
+
+  - id: c-openssl-legacy-ecdh
+    languages: [c, cpp]
+    algorithm: ECDH
+    usage: key-exchange
+    message: Legacy fixed ECDH configuration for TLS
+    pattern-regex: '\bSSL_CTX_set_(?:tmp_ecdh|ecdh_auto|tmp_dh)\s*\('
+
+  - id: c-openssl-max-tls12
+    languages: [c, cpp]
+    algorithm: ECDH
+    usage: protocol-config
+    severity: high
+    message: Max TLS version below 1.3 blocks hybrid post-quantum key exchange
+    pattern-regex: 'set_max_proto_version\s*\([^,]*,\s*(?:TLS1_2_VERSION|TLS1_1_VERSION|TLS1_VERSION)'
+
+  - id: c-mbedtls
+    languages: [c, cpp]
+    algorithm: $alg
+    usage: key-generation
+    message: mbedTLS classical public-key operation
+    pattern-regex: '\bmbedtls_(?P<alg>rsa|ecdh|ecdsa|dhm)_(?:gen_key|genkey|make_public|make_params|calc_secret|write_signature|sign|pkcs1_encrypt|pkcs1_decrypt)\w*\s*\('
+
+  - id: c-wolfssl-rsa
+    languages: [c, cpp]
+    algorithm: RSA
+    usage: key-generation
+    message: wolfSSL RSA operation
+    pattern-regex: '\bwc_(?:MakeRsaKey|RsaPublicEncrypt|RsaPrivateDecrypt|RsaSSL_Sign)\s*\('
+
+  - id: c-wolfssl-ecc
+    languages: [c, cpp]
+    algorithm: EC
+    usage: key-generation
+    message: wolfSSL ECC operation
+    pattern-regex: '\bwc_ecc_(?:make_key|shared_secret|sign_hash)\w*\s*\('
+
+  - id: c-libsodium-kx
+    languages: [c, cpp, php]
+    algorithm: X25519
+    usage: key-exchange
+    message: libsodium X25519-based box / key exchange
+    pattern-regex: '\b(?:sodium_)?crypto_(?:box|kx|scalarmult)\w*\s*\('
+    hybrid-context-regex: '(?i)mlkem|ml_kem|kyber|sntrup|xwing|x-wing'
+
+  - id: c-libsodium-sign
+    languages: [c, cpp, php]
+    algorithm: Ed25519
+    usage: signature
+    message: libsodium Ed25519 signature
+    pattern-regex: '\b(?:sodium_)?crypto_sign\w*\s*\('
+
+  - id: rust-rsa
+    languages: [rust]
+    algorithm: RSA
+    usage: key-generation
+    message: RSA key generation (rsa / openssl crate)
+    pattern-either:
+      - '\bRsaPrivateKey::new\s*\(\s*&mut\s+[\w.]+\s*,\s*(?P<bits>\d{3,5})'
+      - '\bRsaPrivateKey::new\s*\('
+      - '\bRsa::generate\s*\(\s*(?P<bits>\d{3,5})'
+
+  - id: rust-rsa-encryption
+    languages: [rust]
+    algorithm: RSA
+    usage: encryption
+    message: RSA encryption padding (OAEP / PKCS#1 v1.5)
+    pattern-regex: '\b(?:Oaep|Pkcs1v15Encrypt)::new'
+
+  - id: rust-crate-import
+    languages: [rust]
+    algorithm: $alg
+    usage: key-generation
+    message: Uses a classical public-key crate
+    pattern-regex: '(?m)^\s*use\s+(?P<alg>ed25519_dalek|x25519_dalek|p256|p384|p521|k256|rsa|dsa)::'
+
+  - id: rust-ring-agreement
+    languages: [rust]
+    algorithm: $alg
+    usage: key-exchange
+    message: ring classical key agreement
+    pattern-regex: '\bagreement::(?P<alg>X25519|ECDH_P256|ECDH_P384)\b'
+    hybrid-context-regex: '(?i)mlkem|ml_kem|kyber|sntrup|xwing|x-wing'
+
+  - id: rust-ring-signature
+    languages: [rust]
+    algorithm: $alg
+    usage: signature
+    message: ring classical signature
+    pattern-regex: '\bsignature::(?P<alg>RSA_PKCS1_[A-Z0-9_]+|RSA_PSS_[A-Z0-9_]+|ECDSA_P\d+_[A-Z0-9_]+|ED25519)\b'
+
+  - id: rust-x25519-secret
+    languages: [rust]
+    algorithm: X25519
+    usage: key-exchange
+    message: x25519-dalek ephemeral/static secret (X25519 without ML-KEM)
+    pattern-regex: '\b(?:EphemeralSecret|StaticSecret|ReusableSecret)::(?:random|random_from_rng|new)\s*\('
+    hybrid-context-regex: '(?i)mlkem|ml_kem|kyber|sntrup|xwing|x-wing'
+
+  - id: rust-rustls-kx-groups
+    languages: [rust]
+    algorithm: ECDH
+    usage: key-exchange
+    message: rustls key-exchange groups set without an ML-KEM hybrid
+    pattern-regex: '\bkx_groups\s*[:=]'
+    pattern-not-regex: '(?i)mlkem'

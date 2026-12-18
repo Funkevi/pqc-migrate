@@ -1,0 +1,1467 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "pqscan",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/Funkevi/pqc-migrate",
+          "rules": [
+            {
+              "id": "ssh-host-key",
+              "shortDescription": {
+                "text": "SSH host key algorithm ssh-rsa (SHA-1 / DSA signatures)"
+              },
+              "help": {
+                "text": "OpenSSH has no standard post-quantum host-key or user-key algorithm yet. Use ssh-ed25519, drop ssh-rsa (SHA-1) and ssh-dss, and keep keys rotatable for when ML-DSA SSH keys land."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum"
+                ]
+              }
+            },
+            {
+              "id": "ssh-pq-key-exchange",
+              "shortDescription": {
+                "text": "SSH server supports post-quantum key exchange: mlkem768x25519-sha256"
+              },
+              "help": {
+                "text": "Quantum-safe. Keep the algorithm configurable so it can be updated."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum"
+                ]
+              }
+            },
+            {
+              "id": "ssh-weak-key-exchange",
+              "shortDescription": {
+                "text": "SSH server still offers SHA-1 / small-group Diffie-Hellman: diffie-hellman-group14-sha1, diffie-hellman-group1-sha1"
+              },
+              "help": {
+                "text": "Put mlkem768x25519-sha256 (OpenSSH 9.9+, default in 10.0) or sntrup761x25519-sha512 (OpenSSH 9.0+) first in KexAlgorithms. Recorded SSH sessions are decryptable later otherwise."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum"
+                ]
+              }
+            },
+            {
+              "id": "tls-accepts-tls12",
+              "shortDescription": {
+                "text": "Server accepts TLS 1.2, which has no hybrid post-quantum groups; downgraded or old clients get classical key exchange (X25519)"
+              },
+              "help": {
+                "text": "Require TLS 1.3 once client telemetry allows it."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum"
+                ]
+              }
+            },
+            {
+              "id": "tls-certificate",
+              "shortDescription": {
+                "text": "chain[1]: CA certificate \"Sectigo Public Server Authentication CA DV E36\" has a ECDSA key and is valid until 2036-03-21, past NIST's 2030 deprecation of quantum-vulnerable signatures"
+              },
+              "help": {
+                "text": "Reissue on crypto-agile tooling. Certificates valid beyond 2030 should move to ML-DSA or composite certificates; keep validity short so the next swap is easy."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum"
+                ]
+              }
+            },
+            {
+              "id": "tls-classical-key-exchange",
+              "shortDescription": {
+                "text": "Server only negotiates classical key exchange (X25519). Traffic recorded today can be decrypted once a quantum computer exists"
+              },
+              "help": {
+                "text": "Enable the hybrid group X25519MLKEM768 on the server (OpenSSL 3.5+, BoringSSL, Go 1.24+, rustls, recent nginx/Caddy builds) and require TLS 1.3. Traffic recorded today is decryptable once a quantum computer exists."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum"
+                ]
+              }
+            },
+            {
+              "id": "tls-pq-key-exchange",
+              "shortDescription": {
+                "text": "Server supports post-quantum key exchange: X25519MLKEM768"
+              },
+              "help": {
+                "text": "Quantum-safe. Keep the algorithm configurable so it can be updated."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum"
+                ]
+              }
+            },
+            {
+              "id": "tls-rsa-key-exchange",
+              "shortDescription": {
+                "text": "Server accepts static RSA key transport (TLS_RSA_*): no forward secrecy, so breaking one RSA key decrypts every recorded session"
+              },
+              "help": {
+                "text": "Disable TLS_RSA_* cipher suites."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "post-quantum"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "tls-rsa-key-exchange",
+          "level": "error",
+          "message": {
+            "text": "Server accepts static RSA key transport (TLS_RSA_*): no forward secrecy, so breaking one RSA key decrypts every recorded session"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://cloudflare.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "critical",
+            "usage": "key-exchange",
+            "wave": 1
+          }
+        },
+        {
+          "ruleId": "tls-classical-key-exchange",
+          "level": "error",
+          "message": {
+            "text": "Server only negotiates classical key exchange (X25519). Traffic recorded today can be decrypted once a quantum computer exists"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://github.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "X25519",
+            "quantum": "vulnerable",
+            "severity": "critical",
+            "usage": "key-exchange",
+            "wave": 1
+          }
+        },
+        {
+          "ruleId": "tls-rsa-key-exchange",
+          "level": "error",
+          "message": {
+            "text": "Server accepts static RSA key transport (TLS_RSA_*): no forward secrecy, so breaking one RSA key decrypts every recorded session"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://github.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "critical",
+            "usage": "key-exchange",
+            "wave": 1
+          }
+        },
+        {
+          "ruleId": "tls-rsa-key-exchange",
+          "level": "error",
+          "message": {
+            "text": "Server accepts static RSA key transport (TLS_RSA_*): no forward secrecy, so breaking one RSA key decrypts every recorded session"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.amazon.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "critical",
+            "usage": "key-exchange",
+            "wave": 1
+          }
+        },
+        {
+          "ruleId": "tls-rsa-key-exchange",
+          "level": "error",
+          "message": {
+            "text": "Server accepts static RSA key transport (TLS_RSA_*): no forward secrecy, so breaking one RSA key decrypts every recorded session"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.apple.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "critical",
+            "usage": "key-exchange",
+            "wave": 1
+          }
+        },
+        {
+          "ruleId": "tls-rsa-key-exchange",
+          "level": "error",
+          "message": {
+            "text": "Server accepts static RSA key transport (TLS_RSA_*): no forward secrecy, so breaking one RSA key decrypts every recorded session"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.microsoft.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "critical",
+            "usage": "key-exchange",
+            "wave": 1
+          }
+        },
+        {
+          "ruleId": "ssh-host-key",
+          "level": "error",
+          "message": {
+            "text": "SSH host key algorithm ssh-rsa (SHA-1 / DSA signatures)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "ssh://bitbucket.org:22",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "high",
+            "usage": "signature",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "ssh-weak-key-exchange",
+          "level": "error",
+          "message": {
+            "text": "SSH server still offers SHA-1 / small-group Diffie-Hellman: diffie-hellman-group14-sha1, diffie-hellman-group1-sha1"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "ssh://bitbucket.org:22",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "DH",
+            "quantum": "vulnerable",
+            "severity": "high",
+            "usage": "key-exchange",
+            "wave": 1
+          }
+        },
+        {
+          "ruleId": "ssh-host-key",
+          "level": "error",
+          "message": {
+            "text": "SSH host key algorithm ssh-rsa (SHA-1 / DSA signatures)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "ssh://github.com:22",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "high",
+            "usage": "signature",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "error",
+          "message": {
+            "text": "chain[1]: CA certificate \"Sectigo Public Server Authentication CA DV E36\" has a ECDSA key and is valid until 2036-03-21, past NIST's 2030 deprecation of quantum-vulnerable signatures"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://github.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "ECDSA",
+            "quantum": "vulnerable",
+            "severity": "high",
+            "usage": "certificate",
+            "wave": 2
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "error",
+          "message": {
+            "text": "chain[2]: CA certificate \"Sectigo Public Server Authentication Root E46\" has a ECDSA key and is valid until 2038-01-18, past NIST's 2030 deprecation of quantum-vulnerable signatures"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://github.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "ECDSA",
+            "quantum": "vulnerable",
+            "severity": "high",
+            "usage": "certificate",
+            "wave": 2
+          }
+        },
+        {
+          "ruleId": "ssh-host-key",
+          "level": "error",
+          "message": {
+            "text": "SSH host key algorithm ssh-rsa (SHA-1 / DSA signatures)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "ssh://gitlab.com:22",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "high",
+            "usage": "signature",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "ssh-weak-key-exchange",
+          "level": "error",
+          "message": {
+            "text": "SSH server still offers SHA-1 / small-group Diffie-Hellman: diffie-hellman-group14-sha1"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "ssh://gitlab.com:22",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "DH",
+            "quantum": "vulnerable",
+            "severity": "high",
+            "usage": "key-exchange",
+            "wave": 1
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "error",
+          "message": {
+            "text": "chain[2]: CA certificate \"Root YE\" has a ECDSA key and is valid until 2032-09-02, past NIST's 2030 deprecation of quantum-vulnerable signatures"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.wikipedia.org:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "ECDSA",
+            "quantum": "vulnerable",
+            "severity": "high",
+            "usage": "certificate",
+            "wave": 2
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "error",
+          "message": {
+            "text": "chain[3]: CA certificate \"ISRG Root X2\" has a ECDSA key and is valid until 2032-09-02, past NIST's 2030 deprecation of quantum-vulnerable signatures"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.wikipedia.org:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "ECDSA",
+            "quantum": "vulnerable",
+            "severity": "high",
+            "usage": "certificate",
+            "wave": 2
+          }
+        },
+        {
+          "ruleId": "ssh-host-key",
+          "level": "warning",
+          "message": {
+            "text": "SSH host key algorithm ssh-ed25519"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "ssh://bitbucket.org:22",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "Ed25519",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "signature",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "ssh-host-key",
+          "level": "warning",
+          "message": {
+            "text": "SSH host key algorithm ecdsa-sha2-nistp256"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "ssh://bitbucket.org:22",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "ECDSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "signature",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-accepts-tls12",
+          "level": "warning",
+          "message": {
+            "text": "Server accepts TLS 1.2, which has no hybrid post-quantum groups; downgraded or old clients get classical key exchange (X25519)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://cloudflare.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "X25519",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "protocol-config",
+            "wave": 1
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "warning",
+          "message": {
+            "text": "leaf: Certificate \"cloudflare.com\" has a ECDSA key"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://cloudflare.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "ECDSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "certificate",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "warning",
+          "message": {
+            "text": "chain[1]: CA certificate \"WE1\" has a ECDSA key"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://cloudflare.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "ECDSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "certificate",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "warning",
+          "message": {
+            "text": "chain[2]: CA certificate \"GTS Root R4\" has a ECDSA key"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://cloudflare.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "ECDSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "certificate",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "ssh-host-key",
+          "level": "warning",
+          "message": {
+            "text": "SSH host key algorithm ssh-ed25519"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "ssh://github.com:22",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "Ed25519",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "signature",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "ssh-host-key",
+          "level": "warning",
+          "message": {
+            "text": "SSH host key algorithm ecdsa-sha2-nistp256"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "ssh://github.com:22",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "ECDSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "signature",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-accepts-tls12",
+          "level": "warning",
+          "message": {
+            "text": "Server accepts TLS 1.2, which has no hybrid post-quantum groups; downgraded or old clients get classical key exchange (X25519)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://github.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "X25519",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "protocol-config",
+            "wave": 1
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "warning",
+          "message": {
+            "text": "leaf: Certificate \"github.com\" has a ECDSA key"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://github.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "ECDSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "certificate",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "ssh-host-key",
+          "level": "warning",
+          "message": {
+            "text": "SSH host key algorithm ecdsa-sha2-nistp256"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "ssh://gitlab.com:22",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "ECDSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "signature",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "ssh-host-key",
+          "level": "warning",
+          "message": {
+            "text": "SSH host key algorithm ssh-ed25519"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "ssh://gitlab.com:22",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "Ed25519",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "signature",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-accepts-tls12",
+          "level": "warning",
+          "message": {
+            "text": "Server accepts TLS 1.2, which has no hybrid post-quantum groups; downgraded or old clients get classical key exchange (X25519)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.amazon.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "X25519",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "protocol-config",
+            "wave": 1
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "warning",
+          "message": {
+            "text": "leaf: Certificate \"www.amazon.com\" has a RSA-2048 key"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.amazon.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "certificate",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "warning",
+          "message": {
+            "text": "chain[1]: CA certificate \"GeoTrust TLS RSA CA G1\" has a RSA-2048 key"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.amazon.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "certificate",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "warning",
+          "message": {
+            "text": "chain[2]: CA certificate \"DigiCert Global Root G2\" has a RSA-2048 key"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.amazon.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "certificate",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-accepts-tls12",
+          "level": "warning",
+          "message": {
+            "text": "Server accepts TLS 1.2, which has no hybrid post-quantum groups; downgraded or old clients get classical key exchange (X25519)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.apple.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "X25519",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "protocol-config",
+            "wave": 1
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "warning",
+          "message": {
+            "text": "leaf: Certificate \"www.apple.com\" has a RSA-2048 key"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.apple.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "certificate",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "warning",
+          "message": {
+            "text": "chain[1]: CA certificate \"Apple Public EV Server RSA CA 1 - G1\" has a RSA-2048 key"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.apple.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "certificate",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-accepts-tls12",
+          "level": "warning",
+          "message": {
+            "text": "Server accepts TLS 1.2, which has no hybrid post-quantum groups; downgraded or old clients get classical key exchange (X25519)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.google.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "X25519",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "protocol-config",
+            "wave": 1
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "warning",
+          "message": {
+            "text": "leaf: Certificate \"www.google.com\" has a ECDSA key"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.google.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "ECDSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "certificate",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "warning",
+          "message": {
+            "text": "chain[1]: CA certificate \"WR2\" has a RSA-2048 key"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.google.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "certificate",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "warning",
+          "message": {
+            "text": "chain[2]: CA certificate \"GTS Root R1\" has a RSA-4096 key"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.google.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "certificate",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-accepts-tls12",
+          "level": "warning",
+          "message": {
+            "text": "Server accepts TLS 1.2, which has no hybrid post-quantum groups; downgraded or old clients get classical key exchange (X25519)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.microsoft.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "X25519",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "protocol-config",
+            "wave": 1
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "warning",
+          "message": {
+            "text": "leaf: Certificate \"www.microsoft.com\" has a RSA-2048 key"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.microsoft.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "certificate",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "warning",
+          "message": {
+            "text": "chain[1]: CA certificate \"Microsoft TLS G2 RSA CA OCSP 04\" has a RSA-4096 key"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.microsoft.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "certificate",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "warning",
+          "message": {
+            "text": "chain[2]: CA certificate \"Microsoft TLS RSA Root G2\" has a RSA-4096 key"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.microsoft.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "RSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "certificate",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-accepts-tls12",
+          "level": "warning",
+          "message": {
+            "text": "Server accepts TLS 1.2, which has no hybrid post-quantum groups; downgraded or old clients get classical key exchange (CurveP384)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.wikipedia.org:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "ECDH",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "protocol-config",
+            "wave": 1
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "warning",
+          "message": {
+            "text": "leaf: Certificate \"*.wikipedia.org\" has a ECDSA key"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.wikipedia.org:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "ECDSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "certificate",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "tls-certificate",
+          "level": "warning",
+          "message": {
+            "text": "chain[1]: CA certificate \"YE1\" has a ECDSA key"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.wikipedia.org:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "ECDSA",
+            "quantum": "vulnerable",
+            "severity": "medium",
+            "usage": "certificate",
+            "wave": 3
+          }
+        },
+        {
+          "ruleId": "ssh-pq-key-exchange",
+          "level": "note",
+          "message": {
+            "text": "SSH server supports post-quantum key exchange: mlkem768x25519-sha256"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "ssh://bitbucket.org:22",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "Hybrid KEM",
+            "quantum": "hybrid",
+            "severity": "info",
+            "usage": "key-exchange",
+            "wave": 0
+          }
+        },
+        {
+          "ruleId": "tls-pq-key-exchange",
+          "level": "note",
+          "message": {
+            "text": "Server supports post-quantum key exchange: X25519MLKEM768"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://cloudflare.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "Hybrid KEM",
+            "quantum": "hybrid",
+            "severity": "info",
+            "usage": "key-exchange",
+            "wave": 0
+          }
+        },
+        {
+          "ruleId": "ssh-pq-key-exchange",
+          "level": "note",
+          "message": {
+            "text": "SSH server supports post-quantum key exchange: mlkem768x25519-sha256, sntrup761x25519-sha512, sntrup761x25519-sha512@openssh.com"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "ssh://github.com:22",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "Hybrid KEM",
+            "quantum": "hybrid",
+            "severity": "info",
+            "usage": "key-exchange",
+            "wave": 0
+          }
+        },
+        {
+          "ruleId": "ssh-host-key",
+          "level": "note",
+          "message": {
+            "text": "SSH host key algorithm ssh-mldsa44-ed25519"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "ssh://gitlab.com:22",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "ML-DSA",
+            "quantum": "safe",
+            "severity": "info",
+            "usage": "signature",
+            "wave": 0
+          }
+        },
+        {
+          "ruleId": "ssh-pq-key-exchange",
+          "level": "note",
+          "message": {
+            "text": "SSH server supports post-quantum key exchange: mlkem768x25519-sha256"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "ssh://gitlab.com:22",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "Hybrid KEM",
+            "quantum": "hybrid",
+            "severity": "info",
+            "usage": "key-exchange",
+            "wave": 0
+          }
+        },
+        {
+          "ruleId": "tls-pq-key-exchange",
+          "level": "note",
+          "message": {
+            "text": "Server supports post-quantum key exchange: X25519MLKEM768"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.amazon.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "Hybrid KEM",
+            "quantum": "hybrid",
+            "severity": "info",
+            "usage": "key-exchange",
+            "wave": 0
+          }
+        },
+        {
+          "ruleId": "tls-pq-key-exchange",
+          "level": "note",
+          "message": {
+            "text": "Server supports post-quantum key exchange: X25519MLKEM768"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.apple.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "Hybrid KEM",
+            "quantum": "hybrid",
+            "severity": "info",
+            "usage": "key-exchange",
+            "wave": 0
+          }
+        },
+        {
+          "ruleId": "tls-pq-key-exchange",
+          "level": "note",
+          "message": {
+            "text": "Server supports post-quantum key exchange: X25519MLKEM768, MLKEM1024"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.google.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "Hybrid KEM",
+            "quantum": "hybrid",
+            "severity": "info",
+            "usage": "key-exchange",
+            "wave": 0
+          }
+        },
+        {
+          "ruleId": "tls-pq-key-exchange",
+          "level": "note",
+          "message": {
+            "text": "Server supports post-quantum key exchange: X25519MLKEM768"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.microsoft.com:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "Hybrid KEM",
+            "quantum": "hybrid",
+            "severity": "info",
+            "usage": "key-exchange",
+            "wave": 0
+          }
+        },
+        {
+          "ruleId": "tls-pq-key-exchange",
+          "level": "note",
+          "message": {
+            "text": "Server supports post-quantum key exchange: X25519MLKEM768"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "tls://www.wikipedia.org:443",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "algorithm": "Hybrid KEM",
+            "quantum": "hybrid",
+            "severity": "info",
+            "usage": "key-exchange",
+            "wave": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2642 @@
+{
+  "tool": "pqscan",
+  "version": "1.0.0",
+  "generated": "2026-12-18T17:35:11.9411121Z",
+  "targets": [
+    "../pqc-eval/crypto"
+  ],
+  "code_stats": {
+    "files": 373,
+    "lines": 126960,
+    "bytes": 4917449,
+    "skipped": 1,
+    "by_language": {
+      "c": 2,
+      "config": 10,
+      "go": 282
+    },
+    "duration_ns": 604033600
+  },
+  "summary": {
+    "total": 140,
+    "actionable": 138,
+    "by_severity": {
+      "high": 19,
+      "info": 10,
+      "low": 92,
+      "medium": 19
+    },
+    "by_quantum": {
+      "safe": 2,
+      "vulnerable": 138
+    },
+    "by_algorithm": {
+      "DSA": 5,
+      "EC": 12,
+      "ECDH": 7,
+      "ECDSA": 42,
+      "Ed25519": 27,
+      "ML-DSA": 2,
+      "RSA": 18,
+      "X25519": 27
+    },
+    "by_source": {
+      "certificate": 1,
+      "code": 108,
+      "key": 31
+    },
+    "by_wave": {
+      "0": 2,
+      "1": 15,
+      "2": 1,
+      "3": 22,
+      "4": 100
+    },
+    "in_tests": 94,
+    "key_exchange_total": 38,
+    "key_exchange_pq": 0,
+    "readiness_score": 1
+  },
+  "findings": [
+    {
+      "rule_id": "go-rsa-keygen",
+      "source": "code",
+      "target": "acme/autocert/internal/acmetest/ca.go",
+      "line": 556,
+      "column": 13,
+      "language": "go",
+      "algorithm": "RSA",
+      "key_size": 1024,
+      "usage": "key-generation",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "RSA key generation; RSA falls to Shor's algorithm",
+      "evidence": "pk, err = rsa.GenerateKey(rand.Reader, 1024)",
+      "remediation": "Already weak against classical attacks: fix now. RSA keys are breakable by Shor's algorithm. For key agreement use X25519MLKEM768 / ML-KEM-768; for signatures use ML-DSA-65. Avoid hard-coding the algorithm.",
+      "details": {
+        "classically_weak": "true",
+        "symbol": "crypto/rsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "curve25519/curve25519.go",
+      "line": 39,
+      "column": 11,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM)",
+      "evidence": "curve := ecdh.X25519()",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "crypto/ecdh.X25519"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "curve25519/curve25519.go",
+      "line": 78,
+      "column": 11,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM)",
+      "evidence": "curve := ecdh.X25519()",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "crypto/ecdh.X25519"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "nacl/box/box.go",
+      "line": 71,
+      "column": 2,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM)",
+      "evidence": "curve25519.ScalarBaseMult(publicKey, privateKey)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.ScalarBaseMult"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "nacl/box/box.go",
+      "line": 92,
+      "column": 13,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM)",
+      "evidence": "sk, err := curve25519.X25519(privateKey[:], peersPublicKey[:])",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.X25519"
+      }
+    },
+    {
+      "rule_id": "go-dsa",
+      "source": "code",
+      "target": "otr/otr.go",
+      "line": 1242,
+      "column": 15,
+      "language": "go",
+      "algorithm": "DSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "DSA is deprecated and classically weak",
+      "evidence": "r, s, err := dsa.Sign(rand, \u0026priv.PrivateKey, hashed)",
+      "remediation": "Already weak against classical attacks: fix now. Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "classically_weak": "true",
+        "symbol": "crypto/dsa.Sign"
+      }
+    },
+    {
+      "rule_id": "go-dsa",
+      "source": "code",
+      "target": "otr/otr.go",
+      "line": 1275,
+      "column": 12,
+      "language": "go",
+      "algorithm": "DSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "DSA is deprecated and classically weak",
+      "evidence": "if err := dsa.GenerateParameters(\u0026priv.PrivateKey.PublicKey.Parameters, rand, dsa.L1024N160); err != nil {",
+      "remediation": "Already weak against classical attacks: fix now. Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "classically_weak": "true",
+        "symbol": "crypto/dsa.GenerateParameters"
+      }
+    },
+    {
+      "rule_id": "go-dsa",
+      "source": "code",
+      "target": "otr/otr.go",
+      "line": 1278,
+      "column": 12,
+      "language": "go",
+      "algorithm": "DSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "DSA is deprecated and classically weak",
+      "evidence": "if err := dsa.GenerateKey(\u0026priv.PrivateKey, rand); err != nil {",
+      "remediation": "Already weak against classical attacks: fix now. Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "classically_weak": "true",
+        "symbol": "crypto/dsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-elliptic-legacy",
+      "source": "code",
+      "target": "ssh/agent/client.go",
+      "line": 607,
+      "column": 17,
+      "language": "go",
+      "algorithm": "EC",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "Low-level crypto/elliptic key generation / point encoding (usually hand-rolled ECDH)",
+      "evidence": "KeyBytes:    elliptic.Marshal(k.Curve, k.X, k.Y),",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "crypto/elliptic.Marshal"
+      }
+    },
+    {
+      "rule_id": "go-elliptic-legacy",
+      "source": "code",
+      "target": "ssh/agent/server.go",
+      "line": 322,
+      "column": 19,
+      "language": "go",
+      "algorithm": "EC",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "Low-level crypto/elliptic key generation / point encoding (usually hand-rolled ECDH)",
+      "evidence": "priv.X, priv.Y = elliptic.Unmarshal(priv.Curve, keyBytes)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "crypto/elliptic.Unmarshal"
+      }
+    },
+    {
+      "rule_id": "go-elliptic-legacy",
+      "source": "code",
+      "target": "ssh/kex.go",
+      "line": 232,
+      "column": 17,
+      "language": "go",
+      "algorithm": "EC",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "Low-level crypto/elliptic key generation / point encoding (usually hand-rolled ECDH)",
+      "evidence": "ClientPubKey: elliptic.Marshal(kex.curve, ephKey.PublicKey.X, ephKey.PublicKey.Y),",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "crypto/elliptic.Marshal"
+      }
+    },
+    {
+      "rule_id": "go-elliptic-legacy",
+      "source": "code",
+      "target": "ssh/kex.go",
+      "line": 278,
+      "column": 9,
+      "language": "go",
+      "algorithm": "EC",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "Low-level crypto/elliptic key generation / point encoding (usually hand-rolled ECDH)",
+      "evidence": "x, y = elliptic.Unmarshal(curve, pubkey)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "crypto/elliptic.Unmarshal"
+      }
+    },
+    {
+      "rule_id": "go-elliptic-legacy",
+      "source": "code",
+      "target": "ssh/kex.go",
+      "line": 344,
+      "column": 22,
+      "language": "go",
+      "algorithm": "EC",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "Low-level crypto/elliptic key generation / point encoding (usually hand-rolled ECDH)",
+      "evidence": "serializedEphKey := elliptic.Marshal(kex.curve, ephKey.PublicKey.X, ephKey.PublicKey.Y)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "crypto/elliptic.Marshal"
+      }
+    },
+    {
+      "rule_id": "go-elliptic-legacy",
+      "source": "code",
+      "target": "ssh/keys.go",
+      "line": 726,
+      "column": 17,
+      "language": "go",
+      "algorithm": "EC",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "Low-level crypto/elliptic key generation / point encoding (usually hand-rolled ECDH)",
+      "evidence": "key.X, key.Y = elliptic.Unmarshal(key.Curve, w.KeyBytes)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "crypto/elliptic.Unmarshal"
+      }
+    },
+    {
+      "rule_id": "go-elliptic-legacy",
+      "source": "code",
+      "target": "ssh/keys.go",
+      "line": 735,
+      "column": 14,
+      "language": "go",
+      "algorithm": "EC",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "Low-level crypto/elliptic key generation / point encoding (usually hand-rolled ECDH)",
+      "evidence": "keyBytes := elliptic.Marshal(k.Curve, k.X, k.Y)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "crypto/elliptic.Marshal"
+      }
+    },
+    {
+      "rule_id": "go-elliptic-legacy",
+      "source": "code",
+      "target": "ssh/keys.go",
+      "line": 846,
+      "column": 17,
+      "language": "go",
+      "algorithm": "EC",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "Low-level crypto/elliptic key generation / point encoding (usually hand-rolled ECDH)",
+      "evidence": "key.X, key.Y = elliptic.Unmarshal(key.Curve, w.KeyBytes)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "crypto/elliptic.Unmarshal"
+      }
+    },
+    {
+      "rule_id": "go-elliptic-legacy",
+      "source": "code",
+      "target": "ssh/keys.go",
+      "line": 856,
+      "column": 14,
+      "language": "go",
+      "algorithm": "EC",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "Low-level crypto/elliptic key generation / point encoding (usually hand-rolled ECDH)",
+      "evidence": "keyBytes := elliptic.Marshal(k.Curve, k.X, k.Y)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "crypto/elliptic.Marshal"
+      }
+    },
+    {
+      "rule_id": "go-elliptic-legacy",
+      "source": "code",
+      "target": "ssh/keys.go",
+      "line": 1572,
+      "column": 11,
+      "language": "go",
+      "algorithm": "EC",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "Low-level crypto/elliptic key generation / point encoding (usually hand-rolled ECDH)",
+      "evidence": "X, Y := elliptic.Unmarshal(curve, key.Pub)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "crypto/elliptic.Unmarshal"
+      }
+    },
+    {
+      "rule_id": "go-elliptic-legacy",
+      "source": "code",
+      "target": "ssh/keys.go",
+      "line": 1686,
+      "column": 10,
+      "language": "go",
+      "algorithm": "EC",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "high",
+      "message": "Low-level crypto/elliptic key generation / point encoding (usually hand-rolled ECDH)",
+      "evidence": "pub := elliptic.Marshal(k.Curve, k.PublicKey.X, k.PublicKey.Y)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "crypto/elliptic.Marshal"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "acme/acme.go",
+      "line": 787,
+      "column": 17,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "ECDSA key generation or signature",
+      "evidence": "if key, err = ecdsa.GenerateKey(elliptic.P256(), rand.Reader); err != nil {",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-rsa-keygen",
+      "source": "code",
+      "target": "acme/autocert/autocert.go",
+      "line": 636,
+      "column": 14,
+      "language": "go",
+      "algorithm": "RSA",
+      "key_size": 2048,
+      "usage": "key-generation",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "RSA key generation; RSA falls to Shor's algorithm",
+      "evidence": "key, err = rsa.GenerateKey(rand.Reader, 2048)",
+      "remediation": "RSA keys are breakable by Shor's algorithm. For key agreement use X25519MLKEM768 / ML-KEM-768; for signatures use ML-DSA-65. Avoid hard-coding the algorithm.",
+      "details": {
+        "symbol": "crypto/rsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "acme/autocert/autocert.go",
+      "line": 638,
+      "column": 14,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "ECDSA key generation or signature",
+      "evidence": "key, err = ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "acme/autocert/autocert.go",
+      "line": 940,
+      "column": 10,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "ECDSA key generation or signature",
+      "evidence": "return ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "acme/autocert/internal/acmetest/ca.go",
+      "line": 94,
+      "column": 14,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "ECDSA key generation or signature",
+      "evidence": "key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "acme/autocert/internal/acmetest/ca.go",
+      "line": 562,
+      "column": 13,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "ECDSA key generation or signature",
+      "evidence": "pk, err = ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "acme/internal/acmeprobe/prober.go",
+      "line": 107,
+      "column": 15,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "ECDSA key generation or signature",
+      "evidence": "akey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "acme/internal/acmeprobe/prober.go",
+      "line": 424,
+      "column": 12,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "ECDSA key generation or signature",
+      "evidence": "k, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "ed25519/ed25519.go",
+      "line": 51,
+      "column": 9,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "Ed25519 signature",
+      "evidence": "return ed25519.GenerateKey(rand)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ed25519.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "ed25519/ed25519.go",
+      "line": 59,
+      "column": 9,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "Ed25519 signature",
+      "evidence": "return ed25519.NewKeyFromSeed(seed)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ed25519.NewKeyFromSeed"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "ed25519/ed25519.go",
+      "line": 65,
+      "column": 9,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "Ed25519 signature",
+      "evidence": "return ed25519.Sign(privateKey, message)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ed25519.Sign"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "nacl/sign/sign.go",
+      "line": 31,
+      "column": 20,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "Ed25519 signature",
+      "evidence": "pub, priv, err := ed25519.GenerateKey(rand)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ed25519.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "nacl/sign/sign.go",
+      "line": 44,
+      "column": 9,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "Ed25519 signature",
+      "evidence": "sig := ed25519.Sign(ed25519.PrivateKey((*privateKey)[:]), message)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ed25519.Sign"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "ssh/kex.go",
+      "line": 226,
+      "column": 17,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "ECDSA key generation or signature",
+      "evidence": "ephKey, err := ecdsa.GenerateKey(kex.curve, rand)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "ssh/kex.go",
+      "line": 337,
+      "column": 17,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "ECDSA key generation or signature",
+      "evidence": "ephKey, err := ecdsa.GenerateKey(kex.curve, rand)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-rsa-signature",
+      "source": "code",
+      "target": "ssh/keys.go",
+      "line": 613,
+      "column": 9,
+      "language": "go",
+      "algorithm": "RSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "RSA signature",
+      "evidence": "return rsa.VerifyPKCS1v15((*rsa.PublicKey)(r), hash, digest, blob)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/rsa.VerifyPKCS1v15"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "ssh/keys.go",
+      "line": 776,
+      "column": 5,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "ECDSA key generation or signature",
+      "evidence": "if ecdsa.Verify((*ecdsa.PublicKey)(k), digest, ecSig.R, ecSig.S) {",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ecdsa.Verify"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "ssh/keys.go",
+      "line": 923,
+      "column": 5,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "ECDSA key generation or signature",
+      "evidence": "if ecdsa.Verify((*ecdsa.PublicKey)(\u0026k.PublicKey), digest, ecSig.R, ecSig.S) {",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ecdsa.Verify"
+      }
+    },
+    {
+      "rule_id": "certificate-public-key",
+      "source": "certificate",
+      "target": "x509roots/fallback/bundle/bundle.der",
+      "algorithm": "EC",
+      "usage": "certificate",
+      "quantum": "vulnerable",
+      "severity": "medium",
+      "message": "Certificate with a EC key (signed with OID 1.2.840.10045.4.3.3)",
+      "remediation": "Reissue on crypto-agile tooling. Certificates valid beyond 2030 should move to ML-DSA or composite certificates; keep validity short so the next swap is easy."
+    },
+    {
+      "rule_id": "go-rsa-keygen",
+      "source": "code",
+      "target": "acme/acme_test.go",
+      "line": 744,
+      "column": 14,
+      "language": "go",
+      "algorithm": "RSA",
+      "key_size": 1024,
+      "usage": "key-generation",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "RSA key generation; RSA falls to Shor's algorithm",
+      "evidence": "key, err := rsa.GenerateKey(rand.Reader, 1024)",
+      "remediation": "Already weak against classical attacks: fix now. RSA keys are breakable by Shor's algorithm. For key agreement use X25519MLKEM768 / ML-KEM-768; for signatures use ML-DSA-65. Avoid hard-coding the algorithm.",
+      "in_test": true,
+      "details": {
+        "classically_weak": "true",
+        "symbol": "crypto/rsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "acme/autocert/autocert_test.go",
+      "line": 121,
+      "column": 14,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "acme/autocert/autocert_test.go",
+      "line": 636,
+      "column": 19,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "ecdsaKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-rsa-keygen",
+      "source": "code",
+      "target": "acme/autocert/autocert_test.go",
+      "line": 649,
+      "column": 17,
+      "language": "go",
+      "algorithm": "RSA",
+      "key_size": 1024,
+      "usage": "key-generation",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "RSA key generation; RSA falls to Shor's algorithm",
+      "evidence": "rsaKey, err := rsa.GenerateKey(rand.Reader, 1024)",
+      "remediation": "Already weak against classical attacks: fix now. RSA keys are breakable by Shor's algorithm. For key agreement use X25519MLKEM768 / ML-KEM-768; for signatures use ML-DSA-65. Avoid hard-coding the algorithm.",
+      "in_test": true,
+      "details": {
+        "classically_weak": "true",
+        "symbol": "crypto/rsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "acme/autocert/autocert_test.go",
+      "line": 716,
+      "column": 15,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "key1, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "acme/autocert/autocert_test.go",
+      "line": 720,
+      "column": 15,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "key2, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-rsa-keygen",
+      "source": "code",
+      "target": "acme/autocert/autocert_test.go",
+      "line": 724,
+      "column": 15,
+      "language": "go",
+      "algorithm": "RSA",
+      "key_size": 1024,
+      "usage": "key-generation",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "RSA key generation; RSA falls to Shor's algorithm",
+      "evidence": "key3, err := rsa.GenerateKey(rand.Reader, 1024)",
+      "remediation": "Already weak against classical attacks: fix now. RSA keys are breakable by Shor's algorithm. For key agreement use X25519MLKEM768 / ML-KEM-768; for signatures use ML-DSA-65. Avoid hard-coding the algorithm.",
+      "in_test": true,
+      "details": {
+        "classically_weak": "true",
+        "symbol": "crypto/rsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "acme/autocert/autocert_test.go",
+      "line": 830,
+      "column": 14,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-tls-classical-curve-preferences",
+      "source": "code",
+      "target": "acme/autocert/autocert_test.go",
+      "line": 894,
+      "column": 6,
+      "language": "go",
+      "algorithm": "ECDH",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "Explicit CurvePreferences lists only classical groups (CurveP521), which turns off Go's default X25519MLKEM768 hybrid key exchange",
+      "evidence": "}, []tls.CurveID{",
+      "remediation": "Put tls.X25519MLKEM768 first in CurvePreferences, or delete the field to get Go's post-quantum defaults.",
+      "in_test": true,
+      "details": {
+        "groups": "CurveP521"
+      }
+    },
+    {
+      "rule_id": "go-tls-classical-curve-preferences",
+      "source": "code",
+      "target": "acme/autocert/autocert_test.go",
+      "line": 901,
+      "column": 6,
+      "language": "go",
+      "algorithm": "ECDH",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "Explicit CurvePreferences lists only classical groups (CurveP256, CurveP521), which turns off Go's default X25519MLKEM768 hybrid key exchange",
+      "evidence": "}, []tls.CurveID{",
+      "remediation": "Put tls.X25519MLKEM768 first in CurvePreferences, or delete the field to get Go's post-quantum defaults.",
+      "in_test": true,
+      "details": {
+        "groups": "CurveP256,CurveP521"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "acme/jws_test.go",
+      "line": 37,
+      "algorithm": "RSA",
+      "key_size": 2048,
+      "usage": "key-generation",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "RSA private key (RSA-2048); a private key is stored in the repository",
+      "remediation": "RSA keys are breakable by Shor's algorithm. For key agreement use X25519MLKEM768 / ML-KEM-768; for signatures use ML-DSA-65. Avoid hard-coding the algorithm.",
+      "in_test": true,
+      "details": {
+        "private_key": "true"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "acme/jws_test.go",
+      "line": 71,
+      "algorithm": "ECDSA",
+      "key_size": 256,
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "EC private key (ECDSA); a private key is stored in the repository",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "curve": "P-256",
+        "private_key": "true"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "acme/jws_test.go",
+      "line": 79,
+      "algorithm": "ECDSA",
+      "key_size": 384,
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "EC private key (ECDSA); a private key is stored in the repository",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "curve": "P-384",
+        "private_key": "true"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "acme/jws_test.go",
+      "line": 88,
+      "algorithm": "ECDSA",
+      "key_size": 521,
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "EC private key (ECDSA); a private key is stored in the repository",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "curve": "P-521",
+        "private_key": "true"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "acme/jws_test.go",
+      "line": 232,
+      "column": 6,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "if !ecdsa.Verify(testKeyEC.Public().(*ecdsa.PublicKey), h[:], r, s) {",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.Verify"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "acme/jws_test.go",
+      "line": 272,
+      "column": 6,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "if !ecdsa.Verify(testKeyEC.Public().(*ecdsa.PublicKey), h[:], r, s) {",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.Verify"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "acme/pebble_test.go",
+      "line": 473,
+      "column": 18,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "certKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "acme/pebble_test.go",
+      "line": 752,
+      "column": 14,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "curve25519/curve25519_test.go",
+      "line": 24,
+      "column": 12,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM)",
+      "evidence": "x, err = curve25519.X25519(x, curve25519.Basepoint)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.X25519"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "curve25519/curve25519_test.go",
+      "line": 42,
+      "column": 15,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM)",
+      "evidence": "out, err := curve25519.X25519(scalar, p)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.X25519"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "curve25519/curve25519_test.go",
+      "line": 53,
+      "column": 58,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM)",
+      "evidence": "t.Run(\"Legacy\", func(t *testing.T) { testTestVectors(t, curve25519.ScalarMult) })",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.ScalarMult"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "curve25519/curve25519_test.go",
+      "line": 56,
+      "column": 16,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM)",
+      "evidence": "out, err := curve25519.X25519(scalar[:], point[:])",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.X25519"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "curve25519/curve25519_test.go",
+      "line": 93,
+      "column": 2,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM)",
+      "evidence": "curve25519.ScalarMult(\u0026hi0, \u0026s, \u0026u)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.ScalarMult"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "curve25519/curve25519_test.go",
+      "line": 96,
+      "column": 2,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM)",
+      "evidence": "curve25519.ScalarMult(\u0026hi1, \u0026s, \u0026u)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.ScalarMult"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "curve25519/curve25519_test.go",
+      "line": 113,
+      "column": 15,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM)",
+      "evidence": "out, err := curve25519.X25519(scalar, curve25519.Basepoint)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.X25519"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "curve25519/curve25519_test.go",
+      "line": 126,
+      "column": 16,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM)",
+      "evidence": "point, err := curve25519.X25519(scalar, curve25519.Basepoint)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.X25519"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "curve25519/curve25519_test.go",
+      "line": 136,
+      "column": 15,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM)",
+      "evidence": "out, err := curve25519.X25519(scalar, point)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.X25519"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "ed25519/ed25519_test.go",
+      "line": 15,
+      "column": 24,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "Ed25519 signature",
+      "evidence": "public, private, _ := ed25519std.GenerateKey(nil)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ed25519.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "ed25519/ed25519_test.go",
+      "line": 18,
+      "column": 9,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "Ed25519 signature",
+      "evidence": "sig := ed25519.Sign(private, message)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/ed25519.Sign"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "nacl/box/box_test.go",
+      "line": 61,
+      "column": 2,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM)",
+      "evidence": "curve25519.ScalarBaseMult(\u0026publicKey1, \u0026privateKey1)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.ScalarBaseMult"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "nacl/box/box_test.go",
+      "line": 152,
+      "column": 2,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM)",
+      "evidence": "curve25519.ScalarBaseMult(\u0026publicKey, \u0026privateKey)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.ScalarBaseMult"
+      }
+    },
+    {
+      "rule_id": "go-nacl-box",
+      "source": "code",
+      "target": "nacl/box/example_test.go",
+      "line": 12,
+      "column": 44,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "encryption",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "NaCl box (X25519 + XSalsa20-Poly1305) public-key encryption",
+      "evidence": "senderPublicKey, senderPrivateKey, err := box.GenerateKey(crypto_rand.Reader)",
+      "remediation": "Stop using public-key encryption for key transport. Use a KEM: ML-KEM-768 in a hybrid with X25519 (e.g. HPKE with an ML-KEM suite). Re-encrypt long-lived data.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/nacl/box.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-nacl-box",
+      "source": "code",
+      "target": "nacl/box/example_test.go",
+      "line": 17,
+      "column": 50,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "encryption",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "NaCl box (X25519 + XSalsa20-Poly1305) public-key encryption",
+      "evidence": "recipientPublicKey, recipientPrivateKey, err := box.GenerateKey(crypto_rand.Reader)",
+      "remediation": "Stop using public-key encryption for key transport. Use a KEM: ML-KEM-768 in a hybrid with X25519 (e.g. HPKE with an ML-KEM suite). Re-encrypt long-lived data.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/nacl/box.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-nacl-box",
+      "source": "code",
+      "target": "nacl/box/example_test.go",
+      "line": 32,
+      "column": 15,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "encryption",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "NaCl box (X25519 + XSalsa20-Poly1305) public-key encryption",
+      "evidence": "encrypted := box.Seal(nonce[:], msg, \u0026nonce, recipientPublicKey, senderPrivateKey)",
+      "remediation": "Stop using public-key encryption for key transport. Use a KEM: ML-KEM-768 in a hybrid with X25519 (e.g. HPKE with an ML-KEM suite). Re-encrypt long-lived data.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/nacl/box.Seal"
+      }
+    },
+    {
+      "rule_id": "go-nacl-box",
+      "source": "code",
+      "target": "nacl/box/example_test.go",
+      "line": 50,
+      "column": 44,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "encryption",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "NaCl box (X25519 + XSalsa20-Poly1305) public-key encryption",
+      "evidence": "senderPublicKey, senderPrivateKey, err := box.GenerateKey(crypto_rand.Reader)",
+      "remediation": "Stop using public-key encryption for key transport. Use a KEM: ML-KEM-768 in a hybrid with X25519 (e.g. HPKE with an ML-KEM suite). Re-encrypt long-lived data.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/nacl/box.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-nacl-box",
+      "source": "code",
+      "target": "nacl/box/example_test.go",
+      "line": 55,
+      "column": 50,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "encryption",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "NaCl box (X25519 + XSalsa20-Poly1305) public-key encryption",
+      "evidence": "recipientPublicKey, recipientPrivateKey, err := box.GenerateKey(crypto_rand.Reader)",
+      "remediation": "Stop using public-key encryption for key transport. Use a KEM: ML-KEM-768 in a hybrid with X25519 (e.g. HPKE with an ML-KEM suite). Re-encrypt long-lived data.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/nacl/box.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-nacl-box",
+      "source": "code",
+      "target": "nacl/box/example_test.go",
+      "line": 63,
+      "column": 2,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "encryption",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "NaCl box (X25519 + XSalsa20-Poly1305) public-key encryption",
+      "evidence": "box.Precompute(sharedEncryptKey, recipientPublicKey, senderPrivateKey)",
+      "remediation": "Stop using public-key encryption for key transport. Use a KEM: ML-KEM-768 in a hybrid with X25519 (e.g. HPKE with an ML-KEM suite). Re-encrypt long-lived data.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/nacl/box.Precompute"
+      }
+    },
+    {
+      "rule_id": "go-nacl-box",
+      "source": "code",
+      "target": "nacl/box/example_test.go",
+      "line": 80,
+      "column": 2,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "encryption",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "NaCl box (X25519 + XSalsa20-Poly1305) public-key encryption",
+      "evidence": "box.Precompute(\u0026sharedDecryptKey, senderPublicKey, recipientPrivateKey)",
+      "remediation": "Stop using public-key encryption for key transport. Use a KEM: ML-KEM-768 in a hybrid with X25519 (e.g. HPKE with an ML-KEM suite). Re-encrypt long-lived data.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/nacl/box.Precompute"
+      }
+    },
+    {
+      "rule_id": "go-rsa-keygen",
+      "source": "code",
+      "target": "ocsp/ocsp_test.go",
+      "line": 498,
+      "column": 12,
+      "language": "go",
+      "algorithm": "RSA",
+      "key_size": 1024,
+      "usage": "key-generation",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "RSA key generation; RSA falls to Shor's algorithm",
+      "evidence": "k, err := rsa.GenerateKey(rand.Reader, 1024)",
+      "remediation": "Already weak against classical attacks: fix now. RSA keys are breakable by Shor's algorithm. For key agreement use X25519MLKEM768 / ML-KEM-768; for signatures use ML-DSA-65. Avoid hard-coding the algorithm.",
+      "in_test": true,
+      "details": {
+        "classically_weak": "true",
+        "symbol": "crypto/rsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "ssh-public-key",
+      "source": "key",
+      "target": "ssh/certs_test.go",
+      "line": 80,
+      "algorithm": "RSA",
+      "key_size": 2048,
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "OpenSSH public key of type ssh-rsa",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "ssh_key_type": "ssh-rsa"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "ssh/certs_test.go",
+      "line": 197,
+      "column": 15,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "r, s, err := ecdsa.Sign(rand.Reader, caKey, digest)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.Sign"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "ssh/certs_test.go",
+      "line": 219,
+      "column": 16,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "caKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "ssh/certs_test.go",
+      "line": 223,
+      "column": 18,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "userKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "ssh/certs_test.go",
+      "line": 569,
+      "column": 12,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "k, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-rsa-keygen",
+      "source": "code",
+      "target": "ssh/example_test.go",
+      "line": 545,
+      "column": 21,
+      "language": "go",
+      "algorithm": "RSA",
+      "key_size": 3072,
+      "usage": "key-generation",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "RSA key generation; RSA falls to Shor's algorithm",
+      "evidence": "privateKey, err := rsa.GenerateKey(rand.Reader, 3072)",
+      "remediation": "RSA keys are breakable by Shor's algorithm. For key agreement use X25519MLKEM768 / ML-KEM-768; for signatures use ML-DSA-65. Avoid hard-coding the algorithm.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/rsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-rsa-keygen",
+      "source": "code",
+      "target": "ssh/example_test.go",
+      "line": 553,
+      "column": 16,
+      "language": "go",
+      "algorithm": "RSA",
+      "key_size": 3072,
+      "usage": "key-generation",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "RSA key generation; RSA falls to Shor's algorithm",
+      "evidence": "caKey, err := rsa.GenerateKey(rand.Reader, 3072)",
+      "remediation": "RSA keys are breakable by Shor's algorithm. For key agreement use X25519MLKEM768 / ML-KEM-768; for signatures use ML-DSA-65. Avoid hard-coding the algorithm.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/rsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "ssh/keys_test.go",
+      "line": 86,
+      "column": 16,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "ecKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "ssh/keys_test.go",
+      "line": 90,
+      "column": 19,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "Ed25519 signature",
+      "evidence": "edPub, _, err := ed25519.GenerateKey(rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ed25519.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "ssh/keys_test.go",
+      "line": 122,
+      "column": 14,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "raw, err := ecdsa.GenerateKey(elliptic.P224(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "ssh-public-key",
+      "source": "key",
+      "target": "ssh/keys_test.go",
+      "line": 270,
+      "algorithm": "RSA",
+      "key_size": 16384,
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "OpenSSH public key of type ssh-rsa",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "ssh_key_type": "ssh-rsa"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/keys_test.go",
+      "line": 293,
+      "algorithm": "RSA",
+      "key_size": 16384,
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "OpenSSH private key (RSA-16384); a private key is stored in the repository",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "format": "openssh-key-v1",
+        "private_key": "true",
+        "ssh_key_type": "ssh-rsa"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/keys_test.go",
+      "line": 595,
+      "algorithm": "DSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "DSA private key (DSA); a private key is stored in the repository",
+      "remediation": "Already weak against classical attacks: fix now. Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "classically_weak": "true",
+        "private_key": "true"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "ssh/keys_test.go",
+      "line": 1341,
+      "column": 16,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "ecKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "ssh/keys_test.go",
+      "line": 1351,
+      "column": 17,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "r, s, err := ecdsa.Sign(rand.Reader, ecKey, digest)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.Sign"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "ssh/keys_test.go",
+      "line": 1391,
+      "column": 16,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "ecKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "ssh/keys_test.go",
+      "line": 1395,
+      "column": 19,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "Ed25519 signature",
+      "evidence": "edPub, _, err := ed25519.GenerateKey(rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ed25519.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-rsa-keygen",
+      "source": "code",
+      "target": "ssh/keys_test.go",
+      "line": 1404,
+      "column": 17,
+      "language": "go",
+      "algorithm": "RSA",
+      "key_size": 2048,
+      "usage": "key-generation",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "RSA key generation; RSA falls to Shor's algorithm",
+      "evidence": "rsaKey, err := rsa.GenerateKey(rand.Reader, 2048)",
+      "remediation": "RSA keys are breakable by Shor's algorithm. For key agreement use X25519MLKEM768 / ML-KEM-768; for signatures use ML-DSA-65. Avoid hard-coding the algorithm.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/rsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "ssh/keys_test.go",
+      "line": 1491,
+      "column": 16,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "ecKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "ssh/keys_test.go",
+      "line": 1546,
+      "column": 20,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "Ed25519 signature",
+      "evidence": "pub, priv, err := ed25519.GenerateKey(rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ed25519.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "ssh/keys_test.go",
+      "line": 1555,
+      "column": 11,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "Ed25519 signature",
+      "evidence": "return ed25519.Sign(priv, blob)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ed25519.Sign"
+      }
+    },
+    {
+      "rule_id": "ssh-public-key",
+      "source": "key",
+      "target": "ssh/knownhosts/knownhosts_test.go",
+      "line": 21,
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "OpenSSH public key of type ssh-ed25519",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "ssh_key_type": "ssh-ed25519"
+      }
+    },
+    {
+      "rule_id": "ssh-public-key",
+      "source": "key",
+      "target": "ssh/knownhosts/knownhosts_test.go",
+      "line": 22,
+      "algorithm": "DSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "OpenSSH public key of type ssh-dss",
+      "remediation": "Already weak against classical attacks: fix now. Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "classically_weak": "true",
+        "ssh_key_type": "ssh-dss"
+      }
+    },
+    {
+      "rule_id": "ssh-public-key",
+      "source": "key",
+      "target": "ssh/knownhosts/knownhosts_test.go",
+      "line": 23,
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "OpenSSH public key of type ssh-ed25519",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "ssh_key_type": "ssh-ed25519"
+      }
+    },
+    {
+      "rule_id": "ssh-public-key",
+      "source": "key",
+      "target": "ssh/knownhosts/knownhosts_test.go",
+      "line": 24,
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "OpenSSH public key of type ecdsa-sha2-nistp256",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "ssh_key_type": "ecdsa-sha2-nistp256"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "ssh/knownhosts/knownhosts_test.go",
+      "line": 281,
+      "column": 20,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "Ed25519 signature",
+      "evidence": "_, caPriv, err := ed25519.GenerateKey(rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ed25519.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "ssh/knownhosts/knownhosts_test.go",
+      "line": 291,
+      "column": 22,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "Ed25519 signature",
+      "evidence": "_, hostPriv, err := ed25519.GenerateKey(rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ed25519.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "ssh/knownhosts/knownhosts_test.go",
+      "line": 321,
+      "column": 20,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "Ed25519 signature",
+      "evidence": "_, caPriv, err := ed25519.GenerateKey(rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ed25519.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "ssh/knownhosts/knownhosts_test.go",
+      "line": 330,
+      "column": 22,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "Ed25519 signature",
+      "evidence": "_, hostPriv, err := ed25519.GenerateKey(rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ed25519.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "ssh/server_test.go",
+      "line": 1256,
+      "column": 15,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "x, y, err := ecdsa.Sign(r, s.priv, digest)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.Sign"
+      }
+    },
+    {
+      "rule_id": "go-ecdsa",
+      "source": "code",
+      "target": "ssh/server_test.go",
+      "line": 1276,
+      "column": 18,
+      "language": "go",
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "ECDSA key generation or signature",
+      "evidence": "userKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "symbol": "crypto/ecdsa.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ssh-classical-kex",
+      "source": "code",
+      "target": "ssh/test/recording_test.go",
+      "line": 156,
+      "column": 2,
+      "language": "go",
+      "algorithm": "ECDH",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "golang.org/x/crypto/ssh classical key exchange constant",
+      "evidence": "ssh.KeyExchangeCurve25519,",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/ssh.KeyExchangeCurve25519"
+      }
+    },
+    {
+      "rule_id": "go-ssh-classical-kex",
+      "source": "code",
+      "target": "ssh/test/recording_test.go",
+      "line": 157,
+      "column": 2,
+      "language": "go",
+      "algorithm": "ECDH",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "golang.org/x/crypto/ssh classical key exchange constant",
+      "evidence": "ssh.KeyExchangeECDHP256,",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/ssh.KeyExchangeECDHP256"
+      }
+    },
+    {
+      "rule_id": "go-ssh-classical-kex",
+      "source": "code",
+      "target": "ssh/test/recording_test.go",
+      "line": 158,
+      "column": 2,
+      "language": "go",
+      "algorithm": "ECDH",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "golang.org/x/crypto/ssh classical key exchange constant",
+      "evidence": "ssh.KeyExchangeECDHP384,",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/ssh.KeyExchangeECDHP384"
+      }
+    },
+    {
+      "rule_id": "go-ssh-classical-kex",
+      "source": "code",
+      "target": "ssh/test/recording_test.go",
+      "line": 159,
+      "column": 2,
+      "language": "go",
+      "algorithm": "ECDH",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "golang.org/x/crypto/ssh classical key exchange constant",
+      "evidence": "ssh.KeyExchangeECDHP521,",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/ssh.KeyExchangeECDHP521"
+      }
+    },
+    {
+      "rule_id": "go-ssh-classical-kex",
+      "source": "code",
+      "target": "ssh/test/recording_test.go",
+      "line": 160,
+      "column": 2,
+      "language": "go",
+      "algorithm": "ECDH",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "golang.org/x/crypto/ssh classical key exchange constant",
+      "evidence": "ssh.KeyExchangeDH14SHA256,",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "in_test": true,
+      "details": {
+        "symbol": "golang.org/x/crypto/ssh.KeyExchangeDH14SHA256"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 8,
+      "algorithm": "ECDSA",
+      "key_size": 256,
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "EC private key (ECDSA); a private key is stored in the repository",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "curve": "P-256",
+        "private_key": "true"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 14,
+      "algorithm": "ECDSA",
+      "key_size": 256,
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "EC private key (ECDSA); a private key is stored in the repository",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "curve": "P-256",
+        "private_key": "true"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 20,
+      "algorithm": "ECDSA",
+      "key_size": 384,
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "EC private key (ECDSA); a private key is stored in the repository",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "curve": "P-384",
+        "private_key": "true"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 27,
+      "algorithm": "ECDSA",
+      "key_size": 521,
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "EC private key (ECDSA); a private key is stored in the repository",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "curve": "P-521",
+        "private_key": "true"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 35,
+      "algorithm": "RSA",
+      "key_size": 2048,
+      "usage": "key-generation",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "RSA private key (RSA-2048); a private key is stored in the repository",
+      "remediation": "RSA keys are breakable by Shor's algorithm. For key agreement use X25519MLKEM768 / ML-KEM-768; for signatures use ML-DSA-65. Avoid hard-coding the algorithm.",
+      "in_test": true,
+      "details": {
+        "private_key": "true"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 63,
+      "algorithm": "RSA",
+      "key_size": 2048,
+      "usage": "key-generation",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "Private key (RSA-2048); a private key is stored in the repository",
+      "remediation": "RSA keys are breakable by Shor's algorithm. For key agreement use X25519MLKEM768 / ML-KEM-768; for signatures use ML-DSA-65. Avoid hard-coding the algorithm.",
+      "in_test": true,
+      "details": {
+        "private_key": "true"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 92,
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "OpenSSH private key (Ed25519); a private key is stored in the repository",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "format": "openssh-key-v1",
+        "private_key": "true",
+        "ssh_key_type": "ssh-ed25519"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 147,
+      "algorithm": "ECDSA",
+      "key_size": 256,
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "EC private key (ECDSA); a private key is stored in the repository",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "curve": "P-256",
+        "private_key": "true"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 153,
+      "algorithm": "RSA",
+      "key_size": 2048,
+      "usage": "key-generation",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "RSA private key (RSA-2048); a private key is stored in the repository",
+      "remediation": "RSA keys are breakable by Shor's algorithm. For key agreement use X25519MLKEM768 / ML-KEM-768; for signatures use ML-DSA-65. Avoid hard-coding the algorithm.",
+      "in_test": true,
+      "details": {
+        "private_key": "true"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 215,
+      "algorithm": "RSA",
+      "usage": "key-generation",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "RSA private key (RSA); a private key is stored in the repository",
+      "remediation": "RSA keys are breakable by Shor's algorithm. For key agreement use X25519MLKEM768 / ML-KEM-768; for signatures use ML-DSA-65. Avoid hard-coding the algorithm.",
+      "in_test": true,
+      "details": {
+        "private_key": "true"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 252,
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "OpenSSH private key (Ed25519); a private key is stored in the repository",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "encrypted": "true",
+        "format": "openssh-key-v1",
+        "private_key": "true",
+        "ssh_key_type": "ssh-ed25519"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 267,
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "OpenSSH private key (Ed25519); a private key is stored in the repository",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "encrypted": "true",
+        "format": "openssh-key-v1",
+        "private_key": "true",
+        "ssh_key_type": "ssh-ed25519"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 287,
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "OpenSSH private key (Ed25519); a private key is stored in the repository",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "encrypted": "true",
+        "format": "openssh-key-v1",
+        "private_key": "true",
+        "ssh_key_type": "ssh-ed25519"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 300,
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "OpenSSH private key (Ed25519); a private key is stored in the repository",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "encrypted": "true",
+        "format": "openssh-key-v1",
+        "private_key": "true",
+        "ssh_key_type": "ssh-ed25519"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 313,
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "OpenSSH private key (Ed25519); a private key is stored in the repository",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "encrypted": "true",
+        "format": "openssh-key-v1",
+        "private_key": "true",
+        "ssh_key_type": "ssh-ed25519"
+      }
+    },
+    {
+      "rule_id": "ssh-public-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 335,
+      "algorithm": "ECDSA",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "OpenSSH public key of type sk-ecdsa-sha2-nistp256@openssh.com",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "ssh_key_type": "sk-ecdsa-sha2-nistp256@openssh.com"
+      }
+    },
+    {
+      "rule_id": "ssh-public-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 341,
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "low",
+      "message": "OpenSSH public key of type sk-ssh-ed25519@openssh.com",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "in_test": true,
+      "details": {
+        "ssh_key_type": "sk-ssh-ed25519@openssh.com"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "ssh/kex.go",
+      "line": 474,
+      "column": 12,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "info",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM) (file also implements a post-quantum scheme: confirm this is the classical half of a hybrid)",
+      "evidence": "p, err := curve25519.X25519(kp.priv[:], curve25519.Basepoint)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.X25519"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "ssh/kex.go",
+      "line": 507,
+      "column": 17,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "info",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM) (file also implements a post-quantum scheme: confirm this is the classical half of a hybrid)",
+      "evidence": "secret, err := curve25519.X25519(kp.priv[:], reply.EphemeralPubKey)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.X25519"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "ssh/kex.go",
+      "line": 551,
+      "column": 17,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "info",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM) (file also implements a post-quantum scheme: confirm this is the classical half of a hybrid)",
+      "evidence": "secret, err := curve25519.X25519(kp.priv[:], kexInit.ClientPubKey)",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.X25519"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "ssh/mldsa.go",
+      "line": 340,
+      "column": 16,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "info",
+      "message": "Ed25519 signature (file also implements a post-quantum scheme: confirm this is the classical half of a hybrid)",
+      "evidence": "_, ek, err := ed25519.GenerateKey(nil)",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ed25519.GenerateKey"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "ssh/mldsa.go",
+      "line": 368,
+      "column": 8,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "info",
+      "message": "Ed25519 signature (file also implements a post-quantum scheme: confirm this is the classical half of a hybrid)",
+      "evidence": "ek := ed25519.NewKeyFromSeed(key[mldsa.PrivateKeySize:])",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ed25519.NewKeyFromSeed"
+      }
+    },
+    {
+      "rule_id": "go-ed25519",
+      "source": "code",
+      "target": "ssh/mldsa.go",
+      "line": 454,
+      "column": 21,
+      "language": "go",
+      "algorithm": "Ed25519",
+      "usage": "signature",
+      "quantum": "vulnerable",
+      "severity": "info",
+      "message": "Ed25519 signature (file also implements a post-quantum scheme: confirm this is the classical half of a hybrid)",
+      "evidence": "return append(sig, ed25519.Sign(k.ed25519, m)...), nil",
+      "remediation": "Plan a move to ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for firmware/root keys. Use composite ML-DSA+ECDSA during transition. Make the signature algorithm a configuration value.",
+      "details": {
+        "symbol": "crypto/ed25519.Sign"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "ssh/mlkem.go",
+      "line": 65,
+      "column": 23,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "info",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM) (file also implements a post-quantum scheme: confirm this is the classical half of a hybrid)",
+      "evidence": "c25519Secret, err := curve25519.X25519(c25519kp.priv[:], reply.EphemeralPubKey[mlkem.CiphertextSize768:])",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.X25519"
+      }
+    },
+    {
+      "rule_id": "go-x25519",
+      "source": "code",
+      "target": "ssh/mlkem.go",
+      "line": 122,
+      "column": 23,
+      "language": "go",
+      "algorithm": "X25519",
+      "usage": "key-exchange",
+      "quantum": "vulnerable",
+      "severity": "info",
+      "message": "X25519 key agreement on its own (not hybrid with ML-KEM) (file also implements a post-quantum scheme: confirm this is the classical half of a hybrid)",
+      "evidence": "c25519Secret, err := curve25519.X25519(c25519kp.priv[:], kexInit.ClientPubKey[mlkem.EncapsulationKeySize768:])",
+      "remediation": "Replace with hybrid key exchange X25519MLKEM768 (ML-KEM-768, FIPS 203, combined with X25519). Read the algorithm choice from configuration so it can change again.",
+      "details": {
+        "symbol": "golang.org/x/crypto/curve25519.X25519"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 368,
+      "algorithm": "ML-DSA",
+      "usage": "signature",
+      "quantum": "safe",
+      "severity": "info",
+      "message": "OpenSSH private key (ML-DSA); a private key is stored in the repository",
+      "remediation": "Quantum-safe. Keep the algorithm configurable so it can be updated.",
+      "in_test": true,
+      "details": {
+        "format": "openssh-key-v1",
+        "private_key": "true",
+        "ssh_key_type": "ssh-mldsa44-ed25519"
+      }
+    },
+    {
+      "rule_id": "private-key",
+      "source": "key",
+      "target": "ssh/testdata/keys.go",
+      "line": 427,
+      "algorithm": "ML-DSA",
+      "usage": "signature",
+      "quantum": "safe",
+      "severity": "info",
+      "message": "OpenSSH private key (ML-DSA); a private key is stored in the repository",
+      "remediation": "Quantum-safe. Keep the algorithm configurable so it can be updated.",
+      "in_test": true,
+      "details": {
+        "encrypted": "true",
+        "format": "openssh-key-v1",
+        "private_key": "true",
+        "ssh_key_type": "ssh-mldsa44-ed25519"
+      }
+    }
+  ]
+}

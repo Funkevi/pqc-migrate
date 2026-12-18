@@ -1,0 +1,11 @@
+# Hardened? Not against quantum attackers.
+Port 22
+HostKey /etc/ssh/ssh_host_rsa_key
+HostKey /etc/ssh/ssh_host_ed25519_key
+KexAlgorithms curve25519-sha256,ecdh-sha2-nistp256,diffie-hellman-group14-sha1
+HostKeyAlgorithms ssh-rsa,ssh-ed25519
+PubkeyAcceptedAlgorithms ssh-ed25519,ecdsa-sha2-nistp256
+Ciphers aes256-gcm@openssh.com,3des-cbc
+
+Match User backup
+    KexAlgorithms -mlkem768x25519-sha256
