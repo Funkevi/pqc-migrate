@@ -298,58 +298,35 @@ ok   pqcmigrate/internal/scan
 
 ```mermaid
 flowchart LR
-    subgraph Inputs
-        SRC[Source code<br/>14 languages + configs]
-        CRT[Certificates & keys<br/>PEM · DER · OpenSSH]
-        TLS[Live TLS servers]
-        SSH[Live SSH servers<br/>+ sshd_config]
-    end
-
-    subgraph pqscan["pqscan — inventory"]
-        RULES[98 YAML rules<br/>regex · either · not · named groups]
-        AST[Go AST matcher<br/>import-alias resolution<br/>tls.Config checks]
-        X509[X.509 / key parser<br/>RSA · EC · Ed25519 · ML-DSA · ML-KEM · SLH-DSA · LMS]
-        PROBE[TLS prober<br/>per-group · preference · TLS1.2 · RSA-kex]
-        KEX[SSH KEXINIT reader]
-        KB[(Knowledge base<br/>quantum status · remediation<br/>NIST IR 8547 dates)]
-    end
-
-    SRC --> RULES & AST
-    CRT --> X509
-    TLS --> PROBE
-    SSH --> KEX
-    RULES & AST & X509 & PROBE & KEX --> F[Findings]
-    KB --> F
-    F --> RANK[Severity · waves · readiness score]
-    RANK --> OUT[HTML dashboard · Markdown · JSON · SARIF]
+    SRC["Source code<br/>14 languages + configs"] --> RULES["98 YAML rules<br/>regex, either, not, named groups"]
+    SRC --> AST["Go AST matcher<br/>import aliases, tls.Config checks"]
+    CRT["Certificates and keys<br/>PEM, DER, OpenSSH"] --> X509["X.509 and key parser<br/>RSA, EC, Ed25519, ML-DSA, ML-KEM, SLH-DSA, LMS"]
+    TLS["Live TLS servers"] --> PROBE["TLS prober<br/>per group, preference, TLS 1.2, RSA kex"]
+    SSH["Live SSH servers<br/>and sshd_config"] --> KEX["SSH KEXINIT reader"]
+    RULES --> F["Findings"]
+    AST --> F
+    X509 --> F
+    PROBE --> F
+    KEX --> F
+    KB[("Knowledge base<br/>quantum status, remediation<br/>NIST IR 8547 dates")] --> F
+    F --> RANK["Severity, waves, readiness score"]
+    RANK --> OUT["HTML dashboard, Markdown, JSON, SARIF"]
 ```
 
 ```mermaid
 flowchart TB
-    subgraph kem["internal/kem — crypto-agile KEM registry"]
-        X[X25519 · P-256 · P-384]
-        M[ML-KEM-768 · ML-KEM-1024<br/>crypto/mlkem]
-        H["Hybrids<br/>X25519MLKEM768 · SecP256r1MLKEM768 · SecP384r1MLKEM1024<br/>(TLS concat combiner)<br/>X25519MLKEM768-SHA3 (X-Wing-style combiner)"]
-        O[liboqs back end<br/>-tags liboqs]
-        X & M --> H
-    end
-    subgraph pqhs["internal/pqhs — 1-RTT hybrid channel"]
-        CH[ClientHello: KEM list · sig list · key share]
-        SH[ServerHello: ciphertext<br/>ServerAuth: ML-DSA signature over transcript<br/>ServerFinished HMAC]
-        CF[ClientFinished HMAC]
-        REC[HKDF-SHA256 → AES-256-GCM records]
-        CH --> SH --> CF --> REC
-    end
-    subgraph bench["internal/bench — pqbench"]
-        B1[crypto/tls classical · hybrid · full-PQ chains]
-        B2[pqhs configurations incl. HelloRetry]
-        B3[Real internet servers, interleaved]
-        B4[OpenSSL 3.5 interop]
-        B5[KEM micro-benchmarks]
-    end
-    kem --> pqhs
-    kem --> bench
-    pqhs --> bench
+    CL["X25519, P-256, P-384"] --> HY["Hybrid KEMs<br/>X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024<br/>X25519MLKEM768-SHA3"]
+    ML["ML-KEM-768, ML-KEM-1024<br/>Go crypto/mlkem"] --> HY
+    OQS["liboqs back end<br/>build tag liboqs"] --> REG["KEM registry<br/>names, aliases, wire IDs"]
+    HY --> REG
+    SIG["Signatures<br/>ML-DSA-44/65/87, Ed25519, ECDSA"] --> PQHS
+    REG --> PQHS["pqhs 1-RTT channel<br/>HKDF-SHA256, AES-256-GCM"]
+    REG --> BENCH["pqbench"]
+    PQHS --> BENCH
+    BENCH --> R1["crypto/tls: classical, hybrid, full-PQ chains"]
+    BENCH --> R2["Real internet servers, interleaved"]
+    BENCH --> R3["OpenSSL 3.5 interop"]
+    BENCH --> R4["KEM micro-benchmarks"]
 ```
 
 **`pqhs` handshake**
