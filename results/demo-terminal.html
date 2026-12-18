@@ -5,20 +5,20 @@ pqhs.exe
 pqscan.exe
 
 <span style="color:#5fd7ff;font-weight:bold">━━ 2/7  Run the test suite (KEMs, scanner corpus, protocol attacks, reports, benchmarks) ━━</span>
-ok  	pqcmigrate/internal/bench	3.505s
+ok  	pqcmigrate/internal/bench	(cached)
 ok  	pqcmigrate/internal/kem	(cached)
-ok  	pqcmigrate/internal/pqhs	2.387s
-ok  	pqcmigrate/internal/report	3.348s
-ok  	pqcmigrate/internal/scan	3.146s
+ok  	pqcmigrate/internal/pqhs	(cached)
+ok  	pqcmigrate/internal/report	(cached)
+ok  	pqcmigrate/internal/scan	(cached)
 
 <span style="color:#5fd7ff;font-weight:bold">━━ 3/7  Scanner accuracy on the labelled test corpus (examples/vulnerable-app) ━━</span>
-    scan_test.go:108: files=18 expected=67 found=67 TP=67 FP=0 FN=0 precision=1.000 recall=1.000
+    scan_test.go:108: files=19 expected=67 found=67 TP=67 FP=0 FN=0 precision=1.000 recall=1.000
 --- PASS: TestCorpusPrecisionRecall (0.02s)
 PASS
 
 <span style="color:#5fd7ff;font-weight:bold">━━ 4/7  Scan a real open-source repository ━━</span>
 pqscan 1.0.0 · post-quantum cryptography inventory
-  scanned 91 files, 13224 lines in 433ms
+  scanned 91 files, 13224 lines in 407ms
 
   medium   jwt/algorithms.py:921                          RSA       RSA signature
   medium   jwt/algorithms.py:934                          RSA       RSA signature
@@ -60,52 +60,52 @@ pqscan 1.0.0 · post-quantum cryptography inventory
   wrote out/demo/endpoints.sarif
 
 <span style="color:#5fd7ff;font-weight:bold">━━ 6/7  Hybrid X25519+ML-KEM-768 channel with an ML-DSA-65 server identity ━━</span>
-wrote out/demo/server.key and out/demo/server.pub (ML-DSA-65, fingerprint 28d8d85891d4014d244117c7faba8f4e)
-23:02:32.532772 pqhs echo server on 127.0.0.1:9443 · identity ML-DSA-65 · KEM preference X25519MLKEM768 &gt; X25519
+wrote out/demo/server.key and out/demo/server.pub (ML-DSA-65, fingerprint 710562a8f883b38367c001c28ff281a7)
+23:12:01.976126 pqhs echo server on 127.0.0.1:9443 · identity ML-DSA-65 · KEM preference X25519MLKEM768 &gt; X25519
 --- client that prefers the hybrid:
 handshake ok
   key exchange   X25519MLKEM768 (hybrid, quantum-safe)
-  server auth    ML-DSA-65 (pinned key 28d8d85891d4014d…)
+  server auth    ML-DSA-65 (pinned key 710562a8f883b383…)
   hello retry    false
   round trips    1
   bytes sent     1311
   bytes received 6495
-  time           3.941ms
-23:02:33.680984 127.0.0.1:53874 handshake ok · X25519MLKEM768 (hybrid, quantum-safe) · ML-DSA-65 · sent 6495 B · recv 1311 B · 3.941ms
-23:02:33.681546 127.0.0.1:53874 says &quot;harvest this, quantum adversary&quot; (decrypted)
+  time           5.492ms
+23:12:03.077253 127.0.0.1:50464 handshake ok · X25519MLKEM768 (hybrid, quantum-safe) · ML-DSA-65 · sent 6495 B · recv 1311 B · 6.84ms
+23:12:03.077253 127.0.0.1:50464 says &quot;harvest this, quantum adversary&quot; (decrypted)
   server replied &quot;echo: harvest this, quantum adversary&quot; (AES-256-GCM)
 --- client that only offers X25519 but demands post-quantum (must be refused):
-pqhs: pqhs: server chose a classical scheme but the client requires quantum-safe key exchange
-23:02:33.768133 127.0.0.1:53875 handshake failed: write tcp 127.0.0.1:9443-&gt;127.0.0.1:53875: wsasend: An established connection was aborted by the software in your host machine.
+error: pqhs: server chose a classical scheme but the client requires quantum-safe key exchange
+23:12:03.174983 127.0.0.1:50289 handshake failed: write tcp 127.0.0.1:9443-&gt;127.0.0.1:50289: wsasend: An established connection was aborted by the software in your host machine.
 refused as expected
 
 <span style="color:#5fd7ff;font-weight:bold">━━ 7/7  Benchmark: classical vs hybrid vs full-PQ TLS, plus real internet servers ━━</span>
 TLS 1.3 (crypto/tls), full handshakes, no resumption
-  loopback X25519 + ECDSA-P256                    p50     1.52 ms  p95     2.53 ms  C→S   313 B  S→C   1286 B  CH 1 seg  rtt 1
-  loopback P-256 + ECDSA-P256                     p50     1.51 ms  p95     2.16 ms  C→S   346 B  S→C   1318 B  CH 1 seg  rtt 1
-  loopback X25519 + RSA-2048                      p50     2.01 ms  p95     3.56 ms  C→S   313 B  S→C   2256 B  CH 1 seg  rtt 1
-  loopback X25519MLKEM768 + ECDSA-P256            p50     2.00 ms  p95     3.00 ms  C→S  1497 B  S→C   2375 B  CH 1 seg  rtt 1
-  loopback SecP256r1MLKEM768 + ECDSA-P256         p50     2.00 ms  p95     3.07 ms  C→S  1530 B  S→C   2407 B  CH 2 seg  rtt 1
-  loopback X25519MLKEM768 + RSA-2048              p50     4.01 ms  p95     5.52 ms  C→S  1497 B  S→C   3344 B  CH 1 seg  rtt 1
-  loopback MLKEM1024 + ECDSA-P256                 p50     1.01 ms  p95     2.02 ms  C→S  1849 B  S→C   2822 B  CH 2 seg  rtt 1
-  loopback X25519MLKEM768 + ML-DSA-44             p50     2.51 ms  p95     4.03 ms  C→S  1497 B  S→C  11911 B  CH 1 seg  rtt 1
-  loopback X25519MLKEM768 + ML-DSA-65             p50     4.00 ms  p95     7.02 ms  C→S  1497 B  S→C  15858 B  CH 1 seg  rtt 1
-  loopback X25519MLKEM768 + ML-DSA-87             p50     4.01 ms  p95     6.58 ms  C→S  1497 B  S→C  21092 B  CH 1 seg  rtt 1
+  loopback X25519 + ECDSA-P256                    p50     2.51 ms  p95     3.54 ms  C→S   313 B  S→C   1284 B  CH 1 seg  rtt 1
+  loopback P-256 + ECDSA-P256                     p50     2.02 ms  p95     3.21 ms  C→S   346 B  S→C   1317 B  CH 1 seg  rtt 1
+  loopback X25519 + RSA-2048                      p50     4.12 ms  p95     5.52 ms  C→S   313 B  S→C   2256 B  CH 1 seg  rtt 1
+  loopback X25519MLKEM768 + ECDSA-P256            p50     2.01 ms  p95     3.02 ms  C→S  1497 B  S→C   2372 B  CH 1 seg  rtt 1
+  loopback SecP256r1MLKEM768 + ECDSA-P256         p50     2.00 ms  p95     3.02 ms  C→S  1530 B  S→C   2405 B  CH 2 seg  rtt 1
+  loopback X25519MLKEM768 + RSA-2048              p50     4.51 ms  p95     5.51 ms  C→S  1497 B  S→C   3344 B  CH 1 seg  rtt 1
+  loopback MLKEM1024 + ECDSA-P256                 p50     2.01 ms  p95     3.46 ms  C→S  1849 B  S→C   2819 B  CH 2 seg  rtt 1
+  loopback X25519MLKEM768 + ML-DSA-44             p50     3.01 ms  p95     4.93 ms  C→S  1497 B  S→C  11911 B  CH 1 seg  rtt 1
+  loopback X25519MLKEM768 + ML-DSA-65             p50     3.50 ms  p95     5.00 ms  C→S  1497 B  S→C  15858 B  CH 1 seg  rtt 1
+  loopback X25519MLKEM768 + ML-DSA-87             p50     4.51 ms  p95     6.53 ms  C→S  1497 B  S→C  21092 B  CH 1 seg  rtt 1
 
 Real servers over the internet (10 interleaved handshakes per group, certificates verified)
-  cloudflare.com:443           tcp   22.1 ms  X25519   36.8 ms ( 3177 B)  X25519MLKEM768   34.0 ms ( 5449 B)  ClientHello 252 → 1436 B
-  www.google.com:443           tcp   15.1 ms  X25519   50.9 ms ( 4383 B)  X25519MLKEM768   56.0 ms ( 6654 B)  ClientHello 252 → 1436 B
+  cloudflare.com:443           tcp   24.4 ms  X25519   42.2 ms ( 3178 B)  X25519MLKEM768   38.4 ms ( 5448 B)  ClientHello 252 → 1436 B
+  www.google.com:443           tcp   19.2 ms  X25519   55.0 ms ( 4383 B)  X25519MLKEM768   62.7 ms ( 6654 B)  ClientHello 252 → 1436 B
 
 KEM operations (one core)
-  ML-KEM-1024            keygen    99.4 µs  encaps   103.8 µs  decaps   101.6 µs  wire  3136 B
-  ML-KEM-768             keygen    65.8 µs  encaps    68.0 µs  decaps    64.3 µs  wire  2272 B
-  P256                   keygen    17.3 µs  encaps    81.2 µs  decaps    62.4 µs  wire   130 B
-  P384                   keygen   156.0 µs  encaps   757.2 µs  decaps   499.2 µs  wire   194 B
-  SecP256r1MLKEM768      keygen   117.3 µs  encaps   196.1 µs  decaps   156.1 µs  wire  2402 B
-  SecP384r1MLKEM1024     keygen   253.7 µs  encaps   732.4 µs  decaps   566.0 µs  wire  3330 B
-  X25519                 keygen    48.0 µs  encaps    93.2 µs  decaps    47.2 µs  wire    64 B
-  X25519MLKEM768         keygen   200.7 µs  encaps   426.5 µs  decaps   247.6 µs  wire  2336 B
-  X25519MLKEM768-SHA3    keygen   205.6 µs  encaps   272.6 µs  decaps   130.0 µs  wire  2336 B
+  ML-KEM-1024            keygen   169.8 µs  encaps   152.8 µs  decaps   110.2 µs  wire  3136 B
+  ML-KEM-768             keygen    97.6 µs  encaps    86.6 µs  decaps    91.1 µs  wire  2272 B
+  P256                   keygen    24.4 µs  encaps   119.3 µs  decaps    97.9 µs  wire   130 B
+  P384                   keygen   322.3 µs  encaps  1281.3 µs  decaps   892.1 µs  wire   194 B
+  SecP256r1MLKEM768      keygen   188.6 µs  encaps   264.3 µs  decaps   222.0 µs  wire  2402 B
+  SecP384r1MLKEM1024     keygen   487.3 µs  encaps  1810.5 µs  decaps  1030.1 µs  wire  3330 B
+  X25519                 keygen    72.0 µs  encaps   149.3 µs  decaps    67.2 µs  wire    64 B
+  X25519MLKEM768         keygen   191.7 µs  encaps   429.0 µs  decaps   350.4 µs  wire  2336 B
+  X25519MLKEM768-SHA3    keygen   461.0 µs  encaps  1562.1 µs  decaps   448.2 µs  wire  2336 B
 
 OpenSSL interop (OpenSSL 3.5.3 16 Sep 2025 (Library: OpenSSL 3.5.3 16 Sep 2025))
   ok   Go client → openssl s_server     X25519MLKEM768     negotiated X25519MLKEM768, TLS_AES_128_GCM_SHA256
