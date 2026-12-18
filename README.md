@@ -17,6 +17,17 @@ a hybrid X25519 + ML-KEM-768 secure channel; and a benchmark that measures what 
 
 </div>
 
+<div align="center">
+
+### ▶ Demo video
+
+<a href="https://github.com/Funkevi/pqc-migrate/raw/main/docs/demo.mp4"><img src="docs/demo.gif" alt="pqc-migrate demo: build, tests, real repo scan, live TLS/SSH scan, hybrid ML-KEM channel, benchmarks, reports" width="100%"></a>
+
+<sub>A real, unedited run of <code>scripts/demo.sh</code> (recorded 2026-12-19). Idle waits are shortened and the clock in the corner shows real time.
+<b><a href="https://github.com/Funkevi/pqc-migrate/raw/main/docs/demo.mp4">Full-quality MP4 (1280×720, 86 s)</a></b></sub>
+
+</div>
+
 > **Every number in this README comes from a real run.** The repositories are real open-source projects. The TLS and SSH
 > servers are real public servers. The handshakes are real handshakes, done on the author's machine on 18 Dec 2026.
 > Raw outputs are committed in [`results/`](results). The only hand-written input is the labelled accuracy corpus in
@@ -393,6 +404,12 @@ bin/pqbench -out results -remote cloudflare.com,www.google.com
 
 [`scripts/demo.sh`](scripts/demo.sh) runs the whole toolkit against real targets in seven steps. Recorded output is in
 [`results/demo-output.ansi`](results/demo-output.ansi).
+
+The [demo video](docs/demo.mp4) is rendered from a timed recording of one live run, which is committed as
+[`results/demo-recording.json`](results/demo-recording.json): every output line with its real arrival time.
+[`scripts/video/record.py`](scripts/video/record.py) makes the recording. [`scripts/video/render.py`](scripts/video/render.py)
+draws the frames from it and from screenshots of the reports and charts that the same run wrote. No terminal text is
+typed in or edited.
 
 1. Build the three tools.
 2. Run the test suite.
