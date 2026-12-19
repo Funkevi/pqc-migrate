@@ -224,9 +224,19 @@ system roots. There were 20 handshakes per group per server.
 <p align="center"><img src="docs/img/internet.svg" alt="Real servers, classical vs hybrid" width="80%"></p>
 
 On four of five servers the hybrid handshake is **within network noise** of classical (−17% … +5%), for about
-2.3 kB more per handshake. The www.apple.com result is reported as measured. Its median hybrid handshake was slower in
-this run, which may come from the server or its CDN edge handling the hybrid group on a slower path. With 20 samples it
-should be re-measured before anyone reads much into it (`pqbench -remote www.apple.com -n-remote 100`).
+2.3 kB more per handshake.
+
+**www.apple.com is a real outlier, not noise.** A re-measurement with 100 interleaved handshakes per group gave the
+following ([raw data](results/bench-apple-recheck/bench.md)):
+
+| www.apple.com, n = 100 | p50 | p95 | min | Round trips | HelloRetry | Server flight |
+|---|---:|---:|---:|---:|---|---:|
+| X25519 | 103.7 ms | 255.4 ms | 44.7 ms | 1 | no | 5,272 B (4 segs) |
+| X25519MLKEM768 | 178.5 ms | 291.8 ms | 68.0 ms | 1 | no | 6,348 B (5 segs) |
+
+Both handshakes complete in one TLS round trip, with no HelloRetryRequest and a server flight only 1,076 B larger, so
+the extra ~75 ms is spent on the server side. That points to the hybrid group being served on a slower path at that
+edge, which a client cannot observe directly. In the same re-run, cloudflare.com measured 102.1 ms vs 111.0 ms.
 
 ### 5. Interoperability with OpenSSL 3.5
 
